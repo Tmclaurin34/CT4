@@ -10,3 +10,7 @@ The redesign's plan quiz and demo describe things that must be real on launch da
    (site-patches/gift_budget_ranking_patch.py) before publishing — don't ship the claim without the engine.
 2. **Quiz answer → saved gift budget**: SPQ.giftBudget must be written to the business row when the plan installs.
 3. **Demo sign-up (?demo=signup)** is safe to ship as is (no network writes).
+4. **Typed business type ("Other")**: sign-up now lets any category pick "Other" and type their type
+   (site-patches/biz_type_other_patch.py). Today only `business_type="other"` is saved; the typed text
+   (obOther) is kept in the browser only. Add a column (e.g. `business_type_other text`, owner-editable,
+   escaped on display) and include it in the sign-up profile insert so the business's own type is kept.
