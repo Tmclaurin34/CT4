@@ -10,3 +10,6 @@ supabase/.temp/
 
 # Large rendered videos (published on YouTube; GitHub rejects files over 100 MB)
 outputs/**/*.mp4
+
+# private pricing/margins: keep local only
+outputs/gift-margins/
