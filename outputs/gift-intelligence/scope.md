@@ -192,7 +192,12 @@ Plain rules decide who qualifies and the most a gift can cost. The AI only write
 - At most half of that customer's own average visit, and never more than the premium limit the owner sets.
 - If no catalog item fits under the limit, there is no gift recommendation.
 
-**4. Priority:** the order is value at risk, meaning average visit × how overdue they are, adjusted for confidence. Recommendations fill the monthly gift budget in that order, then stop.
+**4. Priority (updated 2026-11-28, owner: "analyze the best customers… most likely to return because of that gift"):** rank = yearly value × chance to come back.
+- Yearly value = average visit × visits per year (from their own rhythm).
+- Chance to come back (High / Medium / Low, never shown as a fake %): High = steady regular (6+ visits, confident rhythm) who only recently slipped (1.3–2.5× their usual gap); Medium = up to 4× their gap; Low = longer gone. Once holdout results exist, replace the heuristic with the business's own measured lift (gifted vs held-back return rate by segment), so it learns who actually comes back *because of* the gift.
+- Recommendations fill the monthly gift budget in that order, then stop; the rest show "Next month". Every 5th qualifier is the holdout.
+- Owner-facing: each card shows the reason in plain words ("6 visits, usually every 30 days, now 58 days away — slipped recently · worth about $1,081/yr").
+- Preview mock of this exact ranking: giftBudgetCard() in outputs/droplist-site/index.html (demo only), site-patches/gift_budget_ranking_patch.py. The plan quiz also asks for the monthly gift budget ($50/$100/$250/$500/later) — save it as the business's gift budget when this ships.
 
 ## Owner experience
 
