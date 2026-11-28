@@ -1028,14 +1028,38 @@ var SPQ_FQ=[["weekly","Every week"],["weeks","Every few weeks"],["months","Every
 var SPQ_TN=[["casual","Friendly and casual","“Hey Maria, we miss you!”"],["pro","Warm and professional","“Hi Maria, we would be glad to see you again.”"]];
 function spqEsc(v){return (typeof giftEsc==="function")?giftEsc(v):String(v||"").replace(/[&<>"']/g,"");}
 function spqDefaultFreq(){try{var t=(typeof bizLock!=="undefined"&&bizLock&&bizLock.business_type)||(typeof obB!=="undefined"&&obB)||"";var b=(typeof getBizById==="function")?getBizById(t):null;var dy=(b&&b.dy)||60;return dy<=21?"weekly":dy<=45?"weeks":dy<=100?"months":"year";}catch(e){return "weeks";}}
+function spqBizId(){try{return (typeof obB!=="undefined"&&obB)||(typeof bizLock!=="undefined"&&bizLock&&bizLock.business_type)||"";}catch(e){return "";}}
+function spqCat(){try{var id=spqBizId();for(var i=0;i<CATS.length;i++){if(CATS[i].biz.some(function(b){return b.id===id;}))return CATS[i].id;}}catch(e){}return "other";}
+// instore = customers redeem in person; web = online only; mixed = could be either (ask).
+function spqKind(){
+  var id=spqBizId(),c=spqCat(),pl=(typeof obP!=="undefined"&&obP)||"";
+  if(id==="ecom")return "web";
+  if(c==="tech")return "web";
+  if(c==="fitness"||c==="beauty"||c==="food"||c==="services")return "instore";
+  if(pl==="shopify"&&(id==="localretail"||id==="boutique"||id==="giftshop"||id==="petstore"))return "mixed";
+  return "mixed";
+}
+function spqWords(){
+  var c=spqCat(),k=spqKind();
+  if(c==="fitness")return {who:"members",often:"How often do your members usually come in?",item:"e.g. guest pass, smoothie, free class"};
+  if(c==="beauty")return {who:"clients",often:"How often do your clients usually book?",item:"e.g. brow wax, deep-conditioning treatment, nail art"};
+  if(c==="food")return {who:"regulars",often:"How often do your regulars usually come in?",item:"e.g. coffee, pastry, appetizer"};
+  if(c==="services")return {who:"clients",often:"How often do your clients usually book you?",item:"e.g. free add-on service, nail trim, tire rotation"};
+  if(c==="tech")return {who:"clients",often:"How often do your clients usually buy or renew?",item:"e.g. free month, setup session, extra seat"};
+  if(k==="web")return {who:"customers",often:"How often do your customers usually reorder?",item:"e.g. free shipping, sample, gift with order"};
+  return {who:"customers",often:"How often do your regulars usually shop with you?",item:"e.g. tote bag, gift wrap, free treat"};
+}
 function spqHas(k,v){return (SPQ[k]||[]).indexOf(v)>-1;}
 function spqDays(){return SPQ_FREQ[SPQ.freq]||SPQ_FREQ.weeks;}
 function spqQs(){
-  var q=[{k:"goals",multi:true,t:"What do you want Clicktide to do for you?",sub:"Pick all that apply.",o:SPQ_GOALS}];
-  if(spqHas("goals","winback"))q.push({k:"freq",t:"How often do your regulars usually come in?",sub:"This sets when a customer counts as gone.",o:SPQ_FQ});
+  var W=spqWords(),K=spqKind(),goals=SPQ_GOALS;
+  if(spqCat()==="food"){goals=SPQ_GOALS.filter(function(g){return g[0]!=="bigspend";});SPQ.goals=(SPQ.goals||[]).filter(function(g){return g!=="bigspend";});if(!SPQ.goals.length)SPQ.goals=["winback"];}
+  if(K==="instore")SPQ.where=["store"];else if(K==="web")SPQ.where=["web"];
+  var q=[{k:"goals",multi:true,t:"What do you want Clicktide to do for you?",sub:"Pick all that apply.",o:goals}];
+  if(spqHas("goals","winback"))q.push({k:"freq",t:W.often,sub:"This sets when one of your "+W.who+" counts as gone.",o:SPQ_FQ});
   q.push({k:"channels",multi:true,t:"How should Clicktide reach your customers?",sub:"Pick all that apply.",o:SPQ_CH});
   q.push({k:"offers",multi:true,t:"What will you give customers to come back?",sub:"Pick all that apply. Customers choose one.",o:SPQ_OF});
-  if(spqOfferText())q.push({k:"where",multi:true,t:"Where do your customers use offers?",sub:"Pick all that apply. Every customer gets their own code that works once.",o:SPQ_WH});
+  if(spqOfferText()&&K==="mixed")q.push({k:"where",multi:true,t:"Where do your customers use offers?",sub:"Pick all that apply. Every customer gets their own code that works once.",o:SPQ_WH});
   q.push({k:"tone",t:"How do you talk to your customers?",o:SPQ_TN});
   return q;
 }
@@ -1068,7 +1092,7 @@ function spqOfferText(){
   if(spqHas("offers","percent")&&Number(SPQ.percent)>0)o.push(Math.round(Number(SPQ.percent))+"% off");
   if(spqHas("offers","item")&&String(SPQ.item||"").trim())o.push("a free "+String(SPQ.item).trim().replace(/^(a|an|the)\s+/i,"").slice(0,40));
   if(!o.length)return "";
-  return (o.join(" or ")+" on your next visit"+(Number(SPQ.minSpend)>0?" of $"+Math.round(Number(SPQ.minSpend))+" or more":"")).slice(0,120);
+  return (o.join(" or ")+(spqKind()==="web"?" on your next order":" on your next visit")+(Number(SPQ.minSpend)>0?" of $"+Math.round(Number(SPQ.minSpend))+" or more":"")).slice(0,120);
 }
 function spqAmt(k,v){SPQ[k]=v;spqRefresh();}
 function spqMini(k,vals,fmt){return '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px">'+vals.map(function(v){var on=Number(SPQ[k])===v;return '<button type="button" onclick="spqAmt(\''+k+'\','+v+')" style="border:1.5px solid '+(on?'#0F1115':'#E7E8EB')+';background:'+(on?'#0F1115':'#FFFFFF')+';color:'+(on?'#FFFFFF':'#0F1115')+';border-radius:999px;padding:8px 14px;font:600 13.5px DM Sans,sans-serif;cursor:pointer">'+fmt(v)+'</button>';}).join("")+'</div>';}
@@ -1103,7 +1127,7 @@ function spqInner(ctx){
       var lab=function(t){return '<div style="font-size:13px;font-weight:700;color:#0F1115;margin:8px 0 2px">'+t+'</div>';};
       if(spqHas("offers","dollars"))extra+=lab("How much money off?")+spqMini("dollars",[5,10,15,20,25],function(v){return "$"+v;});
       if(spqHas("offers","percent"))extra+=lab("How much off?")+spqMini("percent",[10,15,20,25],function(v){return v+"%";});
-      if(spqHas("offers","item"))extra+=lab("What's the free item or add-on?")+'<input class="fi" maxlength="40" value="'+spqEsc(SPQ.item)+'" oninput="SPQ.item=this.value" placeholder="e.g. brow wax, coffee, car wash" style="margin:4px 0 10px"/>';
+      if(spqHas("offers","item"))extra+=lab("What's the free item or add-on?")+'<input class="fi" maxlength="40" value="'+spqEsc(SPQ.item)+'" oninput="SPQ.item=this.value" placeholder="'+spqEsc(spqWords().item)+'" style="margin:4px 0 10px"/>';
       extra+=lab("Minimum purchase")+spqMini("minSpend",[0,25,50,100],function(v){return v?"$"+v+"+":"None";});
       extra+=lab("Good for")+spqMini("validDays",[14,30,60],function(v){return v+" days";});
       if(spqOfferText())extra+='<div style="padding:10px 12px;border-radius:12px;background:#F6F7F9;font-size:13px;color:#3B3F46;margin-top:4px">Customers will see: <b style="color:#0F1115">'+spqEsc(spqOfferText().charAt(0).toUpperCase()+spqOfferText().slice(1))+'</b>, good for '+SPQ.validDays+' days, one use.</div>';
