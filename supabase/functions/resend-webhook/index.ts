@@ -6,6 +6,11 @@
 // A spam complaint or a hard bounce also puts the address on that business's
 // email_suppressions list (contract C2), so no sender emails it again. One-off
 // sends have no campaign_sends row; they carry a ct_biz tag naming the business.
+// 2026-11-28 (email health): email.suppressed counts as a hard failure (Resend refused to send
+// because the address bounced before); a campaign email that bounces or is suppressed after
+// Resend accepted it is marked failed in campaign_sends (it was counted as sent); and every
+// event for Clicktide's OWN emails (alerts, notices, the daily check) is kept in
+// system_email_events so the email-health job can notice when they stop arriving.
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "https://hmihfncvahsdlmefyxyg.supabase.co";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -20,6 +25,8 @@ type ResendEvent = {
   data?: {
     email_id?: string;
     to?: string[] | string;
+    from?: string;
+    subject?: string;
     tags?: Tags;
     bounce?: { type?: string };
   };
@@ -109,7 +116,7 @@ Deno.serve(async (req) => {
 
   // Attribute to business/campaign/customer via the send record.
   const { data: sends } = await rest(
-    `/rest/v1/campaign_sends?channel=eq.email&detail=eq.${encodeURIComponent(emailId)}&select=user_id,campaign_id,customer_id&limit=1`,
+    `/rest/v1/campaign_sends?channel=eq.email&detail=like.${encodeURIComponent(emailId)}*&select=user_id,campaign_id,customer_id&limit=1`, // the id, or the id + a delivery note
   );
   const send = Array.isArray(sends) ? sends[0] : null;
 
@@ -117,7 +124,7 @@ Deno.serve(async (req) => {
   const bounceType = String(event.data?.bounce?.type || "").toLowerCase();
   const reason = type === "email.complained"
     ? "complaint"
-    : type === "email.bounced" && (bounceType === "" || bounceType === "permanent")
+    : (type === "email.bounced" && (bounceType === "" || bounceType === "permanent")) || type === "email.suppressed"
     ? "bounce"
     : "";
   if (reason) {
@@ -144,7 +151,36 @@ Deno.serve(async (req) => {
     }
   }
 
-  if (!send) return json({ received: true, unattributed: true });
+  if (!send) {
+    // One of Clicktide's own emails (ops alerts, support notices, the daily email check):
+    // keep the event so the email-health job can see failures and the check's delivery.
+    const sys = await rest("/rest/v1/system_email_events?on_conflict=provider_message_id,event_type", {
+      method: "POST",
+      headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+      body: JSON.stringify({
+        provider_message_id: emailId,
+        event_type: type,
+        to_addresses: recipients(event.data?.to),
+        subject: String(event.data?.subject || "").slice(0, 300),
+        from_address: String(event.data?.from || "").slice(0, 300),
+        occurred_at: event.created_at || new Date().toISOString(),
+        raw: event,
+      }),
+    });
+    if (!sys.ok && sys.status !== 409) console.error("system_email_events insert failed:", sys.status, JSON.stringify(sys.data));
+    return json({ received: true, unattributed: true });
+  }
+
+  // A campaign email Resend accepted (logged as sent) but then bounced or refused to send
+  // never reached the customer: say so in the send log.
+  if (type === "email.suppressed" || (type === "email.bounced" && reason === "bounce")) {
+    const why = type === "email.suppressed" ? "not delivered: address blocked after earlier bounces" : "not delivered: bounced";
+    await rest(`/rest/v1/campaign_sends?channel=eq.email&detail=eq.${encodeURIComponent(emailId)}&status=in.(sent,unconfirmed)`, {
+      method: "PATCH",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({ status: "failed", detail: `${emailId} · ${why}` }),
+    }).catch(() => null);
+  }
 
   const insert = await rest("/rest/v1/message_events?on_conflict=provider_message_id,event_type", {
     method: "POST",

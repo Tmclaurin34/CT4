@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"/>
+<title>Clicktide ad (Droplist look)</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&family=Inter+Tight:wght@600;700&family=DM+Sans:wght@400;500;600;700&family=Caveat:wght@700&display=swap" rel="stylesheet"/>
+<style>
+/* Droplist landing look (trydroplist.com): white page with a faint dot grid, centered lowercase
+   headline, small tinted label pill, one orange pill button with a handwritten note, and the app's
+   board of columns (white cards, tinted label pills, checklists) on a warm sunset backdrop,
+   cut off by the bottom edge. Owner colour rule: text black, green = done, red = warning. */
+:root{--ink:#0F1115;--ink2:#3B3F46;--mut:#6B6F76;--line:#E9E9ED;--or:#E35B1F;--green:#1C9A55;--red:#D64532}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:var(--w);height:var(--h);overflow:hidden}
+body{font-family:'DM Sans',sans-serif;color:var(--ink);background:#FFFFFF;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(rgba(16,18,21,.10) 1.6px,transparent 1.7px);background-size:30px 30px}
+.frame{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:var(--pad);text-align:center}
+.logo{display:flex;align-items:center;gap:12px;font:900 38px 'Nunito',sans-serif;letter-spacing:-.01em;color:var(--ink)}
+.lab{margin-top:var(--g1);display:inline-flex;align-items:center;gap:10px;padding:9px 18px;border-radius:12px;font-weight:700;font-size:25px;background:#FDEEE6;color:#C24E17}
+.lab.red{background:#FDECEA;color:#C23A2B}.lab.blue{background:#EEF1FD;color:#3E5BD8}.lab.green{background:#E7F6EE;color:#17814A}
+h1{margin-top:var(--g1);font:700 var(--h1)/1.04 'Inter Tight',sans-serif;letter-spacing:-.03em;max-width:960px}
+.sub{margin-top:var(--g2);font-size:var(--sub);line-height:1.35;color:var(--mut);max-width:860px;font-weight:500}
+.ctaw{margin-top:var(--g1);position:relative;display:inline-block}
+.cta{display:inline-block;background:var(--or);color:#fff;border-radius:999px;padding:22px 42px;font:700 33px 'DM Sans',sans-serif;box-shadow:0 10px 24px rgba(227,91,31,.28)}
+.note{position:absolute;left:calc(100% + 18px);top:-26px;font:700 40px 'Caveat',cursive;color:var(--or);white-space:nowrap;transform:rotate(-6deg)}
+.note svg{display:block;margin:2px 0 0 -6px}
+/* the board, Droplist style */
+.stage{margin-top:var(--g3);width:var(--stw);flex:1 0 auto;border-radius:34px 34px 0 0;padding:26px 26px 0;
+  background:linear-gradient(160deg,#F7C7A3 0%,#E9967A 34%,#B9607A 70%,#6E4A8A 100%);position:relative;overflow:hidden;text-align:left}
+.win{background:#FFFFFF;border-radius:20px 20px 0 0;height:100%;box-shadow:0 -6px 30px rgba(16,18,21,.18);overflow:hidden}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid #F0F0F3}
+.dots{display:flex;gap:8px}.dots i{width:13px;height:13px;border-radius:50%;background:#E4E4E8;display:block}
+.seg{display:flex;gap:2px;background:#F1F1F4;border-radius:12px;padding:4px}
+.seg b{font-size:21px;font-weight:600;color:#8A8D94;padding:6px 16px;border-radius:9px}
+.seg b.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(16,18,21,.1)}
+.ex{font-size:17px;font-weight:700;letter-spacing:.06em;color:#8A8D94;background:#F1F1F4;border-radius:8px;padding:5px 10px}
+.cols{display:grid;grid-template-columns:var(--cols);height:100%}
+.col{padding:18px 16px;border-right:1px solid #F0F0F3;min-width:0}
+.ch{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:25px;margin:0 4px 14px}
+.ch i{font-style:normal;color:#B0B3B9;font-weight:500;font-size:24px;letter-spacing:4px}
+.cd{border:1px solid var(--line);border-radius:16px;padding:16px 16px 14px;margin-bottom:14px;box-shadow:0 1px 3px rgba(16,18,21,.05);background:#fff}
+.pl{display:inline-flex;align-items:center;gap:8px;font-size:20px;font-weight:700;padding:5px 12px;border-radius:9px;margin-bottom:12px}
+.pl::after{content:"";width:9px;height:9px;border-right:2.5px solid currentColor;border-top:2.5px solid currentColor;transform:rotate(-45deg) translate(-1px,2px);opacity:.7}
+.pl.or{background:#FDEEE6;color:#C24E17}.pl.red{background:#FDECEA;color:#C23A2B}.pl.blue{background:#EEF1FD;color:#3E5BD8}.pl.green{background:#E7F6EE;color:#17814A}.pl.grey{background:#F1F1F4;color:#55585F}
+.big{font:700 58px/1 'Inter Tight',sans-serif;letter-spacing:-.02em}
+.big.red{color:var(--red)}.big.green{color:var(--green)}
+.cap{font-size:21px;color:var(--mut);margin-top:4px}
+.rw{display:flex;align-items:flex-start;gap:12px;font-size:22px;line-height:1.3;color:var(--ink2);padding:7px 0}
+.rw b{color:var(--ink)}
+.bx{flex:0 0 auto;width:24px;height:24px;border:2px solid #CFD1D6;border-radius:7px;margin-top:2px;display:grid;place-items:center}
+.rw.done .bx{background:var(--green);border-color:var(--green)}
+.rw.done .bx::after{content:"";width:10px;height:6px;border-left:3px solid #fff;border-bottom:3px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.rw.done span{color:#9A9DA4;text-decoration:line-through}
+.rw .amt{margin-left:auto;font-weight:700;color:var(--ink)}
+.add{font-size:21px;color:#B0B3B9;padding:2px 0 8px 36px}
+.bub{background:#F1F1F4;border-radius:18px 18px 18px 6px;padding:12px 14px;font-size:21px;line-height:1.35;color:var(--ink2)}
+/* tiny rhythm strip */
+.rhythm{width:100%;height:auto;display:block;margin-top:2px}
+.rhythm .axis{stroke:#E1E3E7;stroke-width:3}.rhythm .rv{fill:var(--green)}
+.rhythm .band{fill:rgba(214,69,50,.09)}.rhythm .flag{stroke:var(--red);stroke-width:3}.rhythm .fd{fill:var(--red)}
+.rhythm text{font-family:'DM Sans',sans-serif}.rhythm .tr{font-size:17px;font-weight:700;fill:var(--red)}.rhythm .m{font-size:14px;fill:#9A9DA4}
+</style></head>
+<body><div class="frame" id="f"></div>
+<script>
+// Usage: ad-droplist.html#<concept>-<W>x<H>   concept: report | salon | rhythm | auto
+var p=(location.hash.slice(1)||"report-1080x1080").split("-"),c=p[0],sz=p[1].split("x"),W=+sz[0],H=+sz[1];
+var tall=H>=1900,port=H>=1300&&!tall,i=tall?2:port?1:0;
+var R=document.documentElement.style;R.setProperty("--w",W+"px");R.setProperty("--h",H+"px");
+// Story: keep text out of the top ~250px and bottom ~340px (Instagram/Facebook UI); the board may run under it.
+R.setProperty("--pad",["44px 50px 0","62px 50px 0","250px 50px 0"][i]);
+R.setProperty("--g1",["16px","22px","30px"][i]);R.setProperty("--g2",["10px","14px","18px"][i]);R.setProperty("--g3",["30px","42px","60px"][i]);
+R.setProperty("--stw",["1000px","1000px","1000px"][i]);
+var flower='<svg width="46" height="46" viewBox="0 0 44 44"><g transform="translate(22,22)">'+[0,51.4,102.8,154.2,205.6,257,308.4].map(function(r,k){var cl=["#FF8A4C","#FFC24C","#7BD389","#4DA6FF","#9B7BFF","#FF6FA8","#FF8A4C"][k];return '<path d="M0,-16 C2,-16 7,-10 6,-4 C5,1 2,4 0,4 C-2,4 -3,2 -3,0 C-3,-5 -2,-16 0,-16Z" fill="'+cl+'" transform="rotate('+r+')"/>';}).join("")+'<circle r="4.5" fill="#0F1115"/></g></svg>';
+var logo='<div class="logo">'+flower+'<span>clicktide</span></div>';
+var arrow='<svg width="70" height="48" viewBox="0 0 70 48"><path d="M64 6 C46 6 22 12 12 36" fill="none" stroke="#E35B1F" stroke-width="3.5" stroke-linecap="round"/><path d="M5 26 L12 38 L24 31" fill="none" stroke="#E35B1F" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function cta(t){return '<div class="ctaw"><div class="cta">'+t+'</div><div class="note">it\'s free!'+arrow+'</div></div>';}
+function row(t,done,amt){return '<div class="rw'+(done?' done':'')+'"><i class="bx"></i><span>'+t+'</span>'+(amt?'<span class="amt">'+amt+'</span>':'')+'</div>';}
+function card(pill,tone,body){return '<div class="cd"><span class="pl '+tone+'">'+pill+'</span>'+body+'</div>';}
+function col(title,cards){return '<div class="col"><div class="ch">'+title+'<i>+ ⋮</i></div>'+cards+'</div>';}
+function board(tabs,cols){
+  return '<div class="stage"><div class="win"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><div class="seg">'
+   +tabs.map(function(t,k){return '<b'+(k===0?' class="on"':'')+'>'+t+'</b>';}).join("")+'</div><span class="ex">EXAMPLE</span></div>'
+   +'<div class="cols">'+cols.join("")+'</div></div></div>';}
+// x = 18 + 14*week over a 26-week strip
+function strip(every,visitsW,flagW,flagTxt){
+  var X=function(w){return (18+14*w).toFixed(0);},last=visitsW[visitsW.length-1];
+  return '<svg class="rhythm" viewBox="0 0 400 128"><rect x="'+X(last)+'" y="44" width="'+(392-X(last))+'" height="58" rx="10" class="band"/>'
+   +'<line x1="18" y1="73" x2="392" y2="73" class="axis"/>'+visitsW.map(function(w){return '<circle cx="'+X(w)+'" cy="73" r="8" class="rv"/>';}).join("")
+   +'<line x1="'+X(flagW)+'" y1="30" x2="'+X(flagW)+'" y2="92" class="flag"/><circle cx="'+X(flagW)+'" cy="73" r="5.5" class="fd"/>'
+   +'<text x="392" y="24" text-anchor="end" class="tr">'+flagTxt+'</text>'
+   +'<text x="18" y="122" class="m">Jan</text><text x="80" y="122" class="m">Feb</text><text x="142" y="122" class="m">Mar</text><text x="204" y="122" class="m">Apr</text><text x="266" y="122" class="m">May</text><text x="328" y="122" class="m">Jun</text></svg>';}
+var C={
+ report:{lab:["Free POS audit","or"],h:"how much are you losing from customers who never come back?",s:"Connect your POS. Get a free report of who's drifting away and what they used to spend.",cta:"get my free report",
+  b:board(["Drifting","Regulars","Came back"],[
+   col("Your numbers",card("Retention report","blue",'<div class="big red">376</div><div class="cap">customers drifting away</div>'+row("<b>593</b> customers analyzed")+row("<b>124</b> worth winning back"))
+     +card("Spent before they left","grey",'<div class="big">$83,580</div><div class="cap">sample café · 12,558 orders</div>')),
+   col("Who's drifting",card("Overdue","red",row("Maya R. · 3 wks late",0,"$1,240")+row("Dev P. · 5 wks late",0,"$860")+row("Ana L. · 2 wks late",0,"$410")+'<div class="add">+ 373 more</div>')
+     +card("Came back","green",row("Tom B. · back after a text",1)))])},
+ rhythm:{lab:["Free POS audit","red"],h:"your regulars stopped coming. would you know?",s:"Clicktide learns each customer's own visit rhythm and flags who's slipping.",cta:"get my free report",
+  b:board(["Drifting","Regulars","Came back"],[
+   col("Maya, a regular",card("Her rhythm","or",strip(2,[0,2,4,6,8,10,12,14],17,"3 wks past her rhythm")+row("Visits about every <b>2 weeks</b>")+row("Spent <b>$1,240</b> so far")) ),
+   col("Win-back plan",card("Maya","red",row("Spot that she's slipping",1)+row("Day 14 · friendly text")+row("Day 30 · real postcard")+row("Day 45 · thank-you gift")+'<div class="add">Stops the moment she\'s back</div>'))])},
+ salon:{lab:["For salons & barbers","blue"],h:"which regular clients haven't been back?",s:"Clicktide learns each client's own rhythm from your POS and shows who's overdue, free.",cta:"get my free report",
+  b:board(["Overdue","Regulars","Came back"],[
+   col("Overdue clients",card("This week","red",row("Jasmine · every 4 wks",0,"2 wks")+row("Keisha · every 3 wks",0,"1 wk")+row("Marco · every 6 wks",0,"3 wks")+'<div class="add">+ 18 more</div>')
+     +card("Came back","green",row("Lena · booked after a text",1))),
+   col("Jasmine",card("Her rhythm","blue",strip(4,[0,4,8,12],18,"2 wks overdue")+row("Cut &amp; color every <b>4 weeks</b>")+row("Last visit <b>14 weeks</b> ago")))])},
+ auto:{lab:["Free POS audit","green"],h:"what if customers came back on their own?",s:"See who's drifting for free. Then Clicktide sends the right text, postcard or gift for you.",cta:"get my free report",
+  b:board(["Win-back","Regulars","Came back"],[
+   col("Win-back plan",card("Running","or",row("Day 14 · friendly text",1)+row("Day 30 · real postcard",1)+row("Day 45 · thank-you gift")+'<div class="add">Every gift waits for your OK</div>')
+     +card("Came back","green",'<div class="big green">$38</div><div class="cap">Maya\'s visit after the postcard</div>')),
+   col("Maya",card("Text","blue",'<div class="bub">Hi Maya, we miss you! Here\'s $5 off your next visit: <b>MAYA5</b>. Reply STOP to opt out.</div>')
+     +card("Postcard","grey",'<div class="rw"><span><b>We miss you, Maya!</b> Bring this card in for <b>$5 off</b>.</span></div>'))])}
+};
+var d=C[c]||C.report;
+R.setProperty("--cols","repeat(2,minmax(0,1fr))");
+R.setProperty("--h1",[66,78,88][i]+"px");R.setProperty("--sub",[27,31,35][i]+"px");
+var showSub=i>0;
+document.getElementById("f").innerHTML=logo+'<span class="lab '+d.lab[1]+'">'+d.lab[0]+'</span><h1>'+d.h+'</h1>'+(showSub?'<p class="sub">'+d.s+'</p>':'')+cta(d.cta)+d.b;
+// Keep the board visible: shrink the headline if the text block pushes the board too low.
+function fit(){var f=document.getElementById("f"),st=f.querySelector(".stage"),h=[66,78,88][i],min=[H*0.46,H*0.52,H*0.50][i],n=0;
+  while(st.getBoundingClientRect().top>min&&n++<40&&h>46){h-=2;R.setProperty("--h1",h+"px");}
+  document.body.setAttribute("data-fit",h+"/"+Math.round(st.getBoundingClientRect().top));}
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(fit);
+</script></body></html>

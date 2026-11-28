@@ -4,6 +4,7 @@
 // price come only from the gift_catalog row; the DESIGN that prints is only the
 // business's saved logo_url. Defaults to SANDBOX unless env CUSTOMCAT_LIVE=true, so
 // nothing real ships until you flip it on.
+import { giftSpendGate, sessionAal } from "../_shared/gift_spend_gate.ts";
 const supabaseUrl = Deno.env.get("SUPABASE_URL") || "https://hmihfncvahsdlmefyxyg.supabase.co";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const customcatKey = Deno.env.get("CUSTOMCAT_API_KEY") || "";
@@ -436,6 +437,12 @@ Deno.serve(async (req) => {
     if (!sku) throw new AppError("This gift isn't set up for CustomCat fulfillment yet", 400);
     const giftCost = dollars(row.estimated_cost);
     if (giftCost <= 0) throw new AppError("Gift cost is required", 400);
+    // Two-step verification before big spending: more than $50 of manual sends in 24h needs
+    // an aal2 session. Checked before anything is claimed or charged.
+    if (!isInternal) {
+      const gate = await giftSpendGate(supabaseUrl, serviceRoleKey, userId, giftCost, sessionAal(req));
+      if (!gate.ok) throw new AppError(gate.message, gate.status, gate.code);
+    }
     const giftName = cleanText(row.name, 120) || "Gift";
 
     const customer = await customerFor(userId, body.customer_id);

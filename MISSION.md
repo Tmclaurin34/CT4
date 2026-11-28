@@ -67,9 +67,13 @@ All plans include the core loop: rhythm watching, the full 8-campaign library, t
 
 | Plan | Price | Built for |
 |---|---|---|
-| **Local** | $79/mo | Single shop, up to 200 customers — email + 10 mailed postcards/mo included, all campaigns, Win-Back Playbook, Drift Report. **No texting on Local.** |
-| **Growth** | $199/mo | Busier shop, up to 1,000 customers — everything in Local + 1,500 texts/mo + 30 postcards/mo, all integrations, retention analytics, Email & Brand Studio |
-| **Scale** | $449/mo | Multi-location or high volume — unlimited customers, everything in Growth + 5,000 texts/mo + 75 postcards/mo, AI campaign suggestions, white-label |
+| **Local** | $79/mo | Single shop, up to 200 customers — email included, all campaigns, Win-Back Playbook, Drift Report. **No texting on Local.** |
+| **Growth** | $199/mo | Busier shop, up to 1,000 customers — everything in Local + 1,500 texts/mo, all integrations, retention analytics, Email & Brand Studio |
+| **Scale** | $449/mo | Multi-location or high volume — unlimited customers, everything in Growth + 5,000 texts/mo, AI campaign suggestions, white-label |
+
+Mailed postcards are **$1.50 each** from the gift wallet on every plan; none are included in the monthly price today (an included allowance of 10/30/75 a month is built and queued for after the Shopify review). Sending more than $50 of gifts by hand in one day needs the owner's two-step code once per login (Shopify-billed stores and automatic sends are exempt). Dashboard sessions sign out after 7 days of no use.
+
+**Who gets a gift:** gifts are a thank-you to customers who matter to the business, not a giveaway. Win-back gifts go only to regulars with a visit rhythm (2+ visits); one-time visitors aren't chased unless the owner turns that on. Gifts also go to milestones (5th/12th visit, 1-year anniversary), big spenders (lifetime spend or a single big order, e.g. $500+) and VIPs (top loyalty scores). The owner sets every amount and count, can require a minimum spend on any campaign, and approves every gift.
 
 Texting (SMS) is Growth/Scale only. Extra texts are 5¢ and extra postcards $1.50 from the wallet. A buyer who never funds the wallet never pays for anything beyond the plan.
 

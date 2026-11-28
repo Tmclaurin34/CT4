@@ -1,6 +1,7 @@
 # Clicktide Free POS Audit — Ad Kit
 
 Everything below points to the live page **goclicktide.com/free-pos-audit**. Images are in `ads/images/` (3 sizes per ad).
+**Look (2026-11-28): Droplist style**: white dot-grid page, lowercase headline, orange pill button with a handwritten "it's free!" note, and Clicktide's example data shown as a Droplist board. Built from `src/ad-droplist.html` with `./render-droplist.sh`. The earlier sky-blue set is in `ads/images-classic/` (`src/ad.html`, `./render.sh`).
 All example numbers in the images are labelled EXAMPLE and come from a fictional café.
 
 ---

@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#fff;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;color:#111}
+.wrap{width:1200px;padding:48px 56px;box-sizing:border-box}
+h1{font-size:34px;margin:0 0 6px}
+.sub{font-size:18px;color:#444;margin:0 0 34px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+h2{font-size:22px;margin:0 0 18px}
+.row{display:grid;grid-template-columns:170px 1fr;align-items:center;height:46px}
+.lab{font-size:17px}
+.track{position:relative;height:28px}
+.zero{position:absolute;top:-8px;bottom:-8px;width:2px;background:#111}
+.bar{position:absolute;top:0;height:28px;border-radius:5px}
+.val{position:absolute;top:3px;font-size:17px;font-weight:700;white-space:nowrap}
+.g{background:#16a34a}.r{background:#dc2626}
+.est{background:repeating-linear-gradient(45deg,#16a34a,#16a34a 6px,#86efac 6px,#86efac 12px)}
+.legend{display:flex;gap:28px;margin-top:34px;font-size:16px;color:#333}
+.sw{display:inline-block;width:18px;height:18px;border-radius:4px;vertical-align:-3px;margin-right:8px}
+.note{margin-top:14px;font-size:15px;color:#555}
+</style></head><body><div class="wrap">
+<h1>Clicktide gifts: profit and margin per item</h1>
+<p class="sub">Price minus delivered cost (product + shipping) minus 10% for sales tax and card fees. Real costs checked 28 Nov 2026.</p>
+<div class="grid"><div><h2>Profit per item sent</h2><div id="p"></div></div><div><h2>Margin</h2><div id="m"></div></div></div>
+<div class="legend"><span><i class="sw g"></i>Healthy</span><span><i class="sw est"></i>Estimate</span><span><i class="sw r"></i>Warning or loss</span></div>
+<p class="note">Tote: $0.64 at $27.99 today; $2.64 (9%) at $29.99, queued until Shopify approves. Postcard cost isn't recorded yet (Lob invoice), so it has no margin bar.</p>
+</div><script>
+function draw(id,rows,min,max,fmt){const el=document.getElementById(id);const W=380,span=max-min,z=(-min)/span*W;
+rows.forEach(([n,v,c])=>{const w=Math.abs(v)/span*W,left=v>=0?z:z-w;
+el.insertAdjacentHTML('beforeend',`<div class="row"><div class="lab">${n}</div><div class="track"><div class="zero" style="left:${z}px"></div><div class="bar ${c}" style="left:${left}px;width:${w}px"></div><div class="val" style="left:${v>=0?z+w+8:z-w-8}px;${v<0?'transform:translateX(-100%)':''}">${fmt(v)}</div></div></div>`)})}
+const $=v=>(v<0?'-$':'$')+Math.abs(v).toFixed(2);
+draw('p',[['Candle',2.78,'g'],['Magnet',1.93,'g'],['Stickers',1.53,'g'],['Keychain (est.)',1.15,'est'],['Tote bag',0.64,'r'],['Postcard (est.)',0.53,'est'],['Mug (turned off)',-1.06,'r']],-1.6,3.4,$);
+draw('m',[['Magnet',19,'g'],['Stickers',19,'g'],['Keychain (est.)',12,'est'],['Candle',11,'g'],['Tote bag',2,'r'],['Mug (turned off)',-7,'r']],-10,24,v=>v+'%');
+</script></body></html>

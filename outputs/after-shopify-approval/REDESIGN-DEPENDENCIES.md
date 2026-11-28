@@ -14,3 +14,9 @@ The redesign's plan quiz and demo describe things that must be real on launch da
    (site-patches/biz_type_other_patch.py). Today only `business_type="other"` is saved; the typed text
    (obOther) is kept in the browser only. Add a column (e.g. `business_type_other text`, owner-editable,
    escaped on display) and include it in the sign-up profile insert so the business's own type is kept.
+
+## 5. Auto mailer card + website field at signup (added 2026-11-28 by the Mailer Studio session)
+- Patch: `site-patches/auto_mailer_patch.py` (marker `/* ct-auto-mailer */`), already in `outputs/droplist-site/index.html`.
+- Depends on the PUBLIC functions `site-brand-scan` and `photo-enhance` (security-reviewed 2026-11-28; all 10 findings fixed).
+- Before going live: photo-enhance stays 501 until `CLOUDINARY_URL` is set. Turn on Cloudinary **Strict transformations** when that key is added.
+- Signup now saves an optional website to `clicktide.website`. Confirm the column and RLS are in place on production before publishing.

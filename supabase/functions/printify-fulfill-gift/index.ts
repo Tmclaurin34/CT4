@@ -5,6 +5,7 @@
 // same key never orders or charges twice: a caller-supplied key, the same campaign on
 // the same day, or a dashboard send repeated within about ten minutes (see sendKey).
 import { ensureBrandProduct } from "../_shared/brand_product.ts";
+import { giftSpendGate, sessionAal } from "../_shared/gift_spend_gate.ts";
 const supabaseUrl = Deno.env.get("SUPABASE_URL") || "https://hmihfncvahsdlmefyxyg.supabase.co";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const printifyToken = Deno.env.get("PRINTIFY_API_TOKEN") || "";
@@ -592,6 +593,12 @@ Deno.serve(async (req) => {
     }
     const giftCost = dollars(row.estimated_cost);
     if (giftCost <= 0) throw new AppError("Gift cost is required", 400);
+    // Two-step verification before big spending: more than $50 of manual sends in 24h needs
+    // an aal2 session. Checked before anything is claimed or charged.
+    if (!isInternal) {
+      const gate = await giftSpendGate(supabaseUrl, serviceRoleKey, userId, giftCost, sessionAal(req));
+      if (!gate.ok) throw new AppError(gate.message, gate.status, gate.code);
+    }
     const giftName = cleanText(row.name, 120) || "Gift";
 
     const customer = await customerFor(userId, body.customer_id);
