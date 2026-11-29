@@ -35,4 +35,4 @@ Owner decisions (2026-11-29):
 
 ## Preview
 
-https://e59caeeb.clicktide-app.pages.dev/?demo=1. Under the monthly note, tap "Add", enter a website, and switch between Postcard and Self-mailer.
+https://2865ca86.clicktide-app.pages.dev/?demo=1. Under the monthly note, tap "Add", enter a website, and switch between Postcard and Self-mailer. Double-click either piece to flip it (postcard: front/back; self-mailer: outside/inside; `site-patches/mail_flip_patch.py`).

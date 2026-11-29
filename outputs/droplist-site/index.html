@@ -5858,6 +5858,42 @@ function ctMcSet(p){
  ctamDraw();
  if(typeof ctToast==="function")ctToast(p==="selfmailer"?"Saved. We'll mail your self-mailer ($2.50 each).":"Saved. We'll mail your postcard ($1.50 each).","success");
 }
+/*ct-mail-flip*/
+var CTMC={back:false};
+// The back of the 4x6, cut from the campaign modal's front+back preview so both stay one design.
+function ctMcBack(des,color,logo,biz,msg){
+ var t=document.createElement("div");t.innerHTML=pcPreviewCard(des,color,logo,biz,msg);
+ var row=t.firstElementChild,pane=row&&row.children[1],box=pane&&pane.firstElementChild;
+ return box?box.innerHTML:"";
+}
+function ctMcFlipCard(front,back){
+ var face='position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:10px;overflow:hidden;border:1px solid rgba(0,0,0,.15);box-shadow:0 4px 16px rgba(0,0,0,.18)';
+ return '<div style="max-width:440px">'
+  +'<div ondblclick="ctMcFlipPc()" title="Double-click to flip" style="cursor:pointer;perspective:1400px;user-select:none;-webkit-user-select:none">'
+  +'<div id="ctMcIn" style="position:relative;width:100%;aspect-ratio:3/2;transition:transform .6s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d;transform:rotateY('+(CTMC.back?180:0)+'deg)">'
+  +'<div style="'+face+'">'+front+'</div>'
+  +'<div style="'+face+';transform:rotateY(180deg)">'+back+'</div></div></div>'
+  +'<div style="display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12.5px;color:#3A3F47">'
+  +'<button type="button" class="btn btn-ghost" style="padding:5px 12px;font-size:12.5px" onclick="ctMcFlipPc()">Flip</button>'
+  +'<span id="ctMcSide">'+(CTMC.back?"Back":"Front")+' · double-click to flip</span></div></div>';
+}
+function ctMcFlipPc(){
+ CTMC.back=!CTMC.back;
+ var i=document.getElementById("ctMcIn");if(i)i.style.transform="rotateY("+(CTMC.back?180:0)+"deg)";
+ var l=document.getElementById("ctMcSide");if(l)l.textContent=(CTMC.back?"Back":"Front")+" · double-click to flip";
+}
+function ctMcFlipMailer(){
+ var go=function(){
+  CTAM.side=CTAM.side==="inside"?"outside":"inside";ctamDraw();
+  var n=document.getElementById("ctamStage");if(!n)return;
+  n.style.transition="none";n.style.transform="perspective(1600px) rotateY(-90deg)";
+  requestAnimationFrame(function(){requestAnimationFrame(function(){n.style.transition="transform .28s ease-out";n.style.transform="perspective(1600px) rotateY(0deg)";});});
+ };
+ var st=document.getElementById("ctamStage");
+ if(!st||(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)){go();return;}
+ st.style.transition="transform .28s ease-in";st.style.transform="perspective(1600px) rotateY(90deg)";
+ setTimeout(go,280);
+}
 function ctMcPostcardView(){
  var sc=CTAM.scan||{},bl=(typeof bizLock!=="undefined"&&bizLock)||{},demo=typeof DEMO!=="undefined"&&DEMO;
  var scLogo=(sc.logo&&(sc.logo.enhanced||sc.logo.url))||"";
@@ -5867,7 +5903,7 @@ function ctMcPostcardView(){
  var biz=(demo?sc.business_name:bl.business_name)||bl.business_name||sc.business_name||"Your business";
  var des=(typeof ctamPostcardPhoto==="function"&&ctamPostcardPhoto())?"photo":"bold";
  var msg="{{first_name}}, it's been a while and we'd love to see you again. Come back soon!";
- return '<div style="max-width:560px">'+pcPreviewCard(des,color,logo,biz,msg).split("color:rgba(240,244,255,.4)").join("color:#3A3F47")+'</div>';
+ return ctMcFlipCard(pcFront(des,color,logo,biz),ctMcBack(des,color,logo,biz,msg));
 }
 // The first website read fills in the logo and brand color the postcard prints with, only where the account has none.
 async function ctMcSaveBrand(d){
@@ -5899,7 +5935,7 @@ function ctamDraw(){
  var ps=ctamPhotos();
  var sideBtn=function(k,t){return '<button class="btn '+(CTAM.side===k?'btn-gold':'btn-ghost')+'" style="padding:6px 12px;font-size:12.5px" onclick="CTAM.side=\''+k+'\';ctamDraw()">'+t+'</button>';};
  el.innerHTML=ctamCard(head+(ok?'<span style="font-size:11px;font-weight:700;background:#DCFCE7;color:#15803D;padding:3px 9px;border-radius:99px">Ready</span>':"")+(ctMcPiece()==="postcard"?"":'<span style="margin-left:auto;display:flex;gap:6px">'+sideBtn("outside","Outside")+sideBtn("inside","Inside")+'</span>')+'</div>'
-  +ctamConfirmBox()+ctMcChoice()+(ctMcPiece()==="postcard"?ctMcPostcardView():'<div class="ctam-stage" id="ctamStage"><div class="ctam-scaler" id="ctamScaler">'+ctamRenderCat(CTAM.side)+'</div></div>')
+  +ctamConfirmBox()+ctMcChoice()+(ctMcPiece()==="postcard"?ctMcPostcardView():'<div class="ctam-stage" id="ctamStage" ondblclick="ctMcFlipMailer()" title="Double-click to flip" style="cursor:pointer;user-select:none;-webkit-user-select:none"><div class="ctam-scaler" id="ctamScaler">'+ctamRenderCat(CTAM.side)+'</div></div>')
   +'<div style="font-size:12.5px;color:#0F1115;margin-top:8px">Made from '+ctamMadeFrom()+'. The customer, visits and QR code are samples; real mail uses your real regulars and your offers.'+(ps.length>1?' <a href="#" onclick="CTAM.coverIdx++;ctamDraw();return false" style="color:#0F1115;font-weight:700">Use a different cover photo</a>':"")+'</div>'
   +(ps.length?ctamIgOffer():"")+ctamSiteLinks()+(ok?'<div style="margin-top:10px;font-size:13px;color:#15803D;font-weight:700">✓ Your mailer is ready. We\'ll use this design when you mail your drifting regulars.</div>'
       :(CTAM.unconfirmed?'':ps.length?'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px"><button class="btn btn-gold" onclick="ctamApprove()">Looks good, use my photos</button><span style="font-size:12px;color:#0F1115">By tapping, you confirm you own these photos and logo or have the right to use them in printed mail.</span></div>'
