@@ -4890,7 +4890,7 @@ function ctDlMore(e){
 // Overview as a board of columns (runs after the Overview HTML is in place; idempotent).
 function ctDlBoard(){
   var el=document.getElementById("dC");
-  if(!el||dpg!=="overview"||el.querySelector(".dl-board"))return;
+  if(!el||dpg!=="overview"||el.querySelector(".dl-board")||el.querySelector(".ct-calm"))return;
   var kids=[].slice.call(el.children);
   if(kids.length<3)return; // still loading, or an empty-state page
   var t=function(n){return String(n.textContent||"").toLowerCase();};
@@ -5014,7 +5014,7 @@ async function dLoad(){
           moneyHtml='<div class="dc" style="margin-bottom:14px"><div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#646A73;margin-bottom:10px">Your customer base · in dollars</div><div style="display:flex;gap:14px;flex-wrap:wrap">'+_mcell("Active base",_protected,"#1E874F","value you’re keeping")+_mcell("At risk",_atRisk,"#C0392B","drifting right now")+_mcell("Recovered · 30d",_recov,"#0B62D6",_recovSub)+'</div></div>';
         }
       }catch(e){moneyHtml="";}
-      el.innerHTML=paidBanner+ctMfaNudgeSlot(bal)+ctAutoMailerSlot()+(typeof spOverviewCard==="function"?spOverviewCard(c):"")+moneyHtml+(_won>0?wonHtml+revealHtml:revealHtml+wonHtml)+`<div class="sg">${[["Customers",u.length],["Campaigns",c.length],["Gifts Sent",sh.length],(isShopifyBilling()?["Extras billed by","Shopify"]:["Wallet","$"+Number(bal).toFixed(2)])].map(([l,v])=>`<div class="sc"><div class="sl">${l}</div><div class="sn" style="color:#0F1115">${v}</div></div>`).join("")}</div>
+      if(typeof ctCalmOn==="function"&&ctCalmOn()&&u.length>0){el.innerHTML=paidBanner+ctMfaNudgeSlot(bal)+ctCalmOverview(u,c,{dorm:(typeof _dorm!=="undefined"&&_dorm)?_dorm.length:0,atRisk:(typeof _dv==="number")?_dv:0,won:(typeof _won==="number")?_won:0,rev:(typeof _rev==="number")?_rev:0,sent:(typeof _sentC==="number")?_sentC:0});}else el.innerHTML=paidBanner+ctMfaNudgeSlot(bal)+ctAutoMailerSlot()+(typeof spOverviewCard==="function"?spOverviewCard(c):"")+moneyHtml+(_won>0?wonHtml+revealHtml:revealHtml+wonHtml)+`<div class="sg">${[["Customers",u.length],["Campaigns",c.length],["Gifts Sent",sh.length],(isShopifyBilling()?["Extras billed by","Shopify"]:["Wallet","$"+Number(bal).toFixed(2)])].map(([l,v])=>`<div class="sc"><div class="sl">${l}</div><div class="sn" style="color:#0F1115">${v}</div></div>`).join("")}</div>
       <div class="dc"><div class="dch"><div class="dct">Campaigns</div><button class="link-btn" onclick="oCM()">+ New →</button></div>${c.length===0?`<div class="empty"><div style="margin-bottom:10px">${gI('bolt',34,'rgba(16,18,21,.22)')}</div><div style="font-size:15px;font-weight:700;margin-bottom:5px">No campaigns yet</div><div style="font-size:13px;color:rgba(240,244,255,.45);margin-bottom:16px">Create your first campaign.</div><button class="btn btn-gold" onclick="oCM()">Create Campaign</button></div>`:c.slice(0,4).map(cc=>`<div class="dr"><div class="di" style="background:rgba(11,98,214,.08)">${cc.campaign_type==="message_only"?"<i class=ig-chat></i>":cc.campaign_type==="digital_gift"?"<i class=ig-card></i>":cc.campaign_type==="survey"?"<i class=ig-star></i>":"<i class=ig-box></i>"}</div><div style="flex:1"><div class="dn">${giftEsc(cc.name)}</div><div class="dsub">${giftEsc(cc.trigger)} · ${giftEsc(cc.gift_name)}</div></div><span class="${cc.status==="active"?"ba":"bp"}">${cc.status==="active"?"● Active":"<i class=ig-pause></i> Paused"}</span></div>`).join("")}</div>
       <div class="dc"><div class="dch"><div class="dct">Recent Shipments</div></div>${sh.length===0?`<div class="empty"><div style="margin-bottom:10px">${gI('box',34,'rgba(16,18,21,.22)')}</div><div style="font-size:15px;font-weight:700;margin-bottom:5px">No shipments yet</div><div style="font-size:13px;color:rgba(240,244,255,.45)">Shipments appear when campaigns fire.</div></div>`:sh.map(s=>`<div class="dr"><div class="di" style="background:rgba(77,166,255,.1)"><i class=ig-box></i></div><div style="flex:1"><div class="dn">${giftEsc(s.customer_name)}</div><div class="dsub">${giftEsc(s.gift)}</div></div>${shipPill(shipStep(s.status))}</div>`).join("")}</div>`;
     }
@@ -8343,7 +8343,7 @@ teaser.innerHTML='<b id="cwTeaserTxt" style="color:#2776C4;font-weight:700">'+TE
 var btn=document.createElement("div");
 btn.innerHTML=LOGO;
 btn.style.cssText="width:56px;height:56px;border-radius:50%;background:#080D18;border:2px solid rgba(77,166,255,.35);display:flex;align-items:center;justify-content:center;cursor:grab;animation:cwFloat 3s ease-in-out infinite,cwPulse 3s ease-in-out infinite;flex-shrink:0;touch-action:none";
-wrap.appendChild(teaser);wrap.appendChild(btn);document.body.appendChild(wrap);
+wrap.appendChild(teaser);wrap.appendChild(btn);document.body.appendChild(wrap);setInterval(function(){try{if(typeof scr!=="undefined"&&scr==="dash"&&!/[?&]calm=0/.test(location.search))teaser.style.display="none";}catch(e){}},700);
 var panel=document.createElement("div");
 panel.style.cssText="position:fixed;left:16px;bottom:96px;width:min(460px,calc(100vw - 32px));height:min(72vh,700px);background:#FFFFFF;border:1px solid rgba(15,23,42,.12);border-radius:18px;display:none;flex-direction:column;z-index:901;box-shadow:0 18px 60px rgba(20,40,70,.25);overflow:hidden";
 panel.innerHTML='<div style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(15,23,42,.12);font-family:Inter,sans-serif"><div style="width:36px;height:36px;border-radius:50%;background:#F4F6FA;display:flex;align-items:center;justify-content:center;border:1px solid rgba(77,166,255,.25)">'+petals("cwlgB",24)+'</div><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:800;color:#0F1115">Maya from Clicktide</div><div style="font-size:10px;color:rgba(15,17,21,.45);margin-top:1px;display:flex;align-items:center;gap:5px"><span style="width:7px;height:7px;border-radius:50%;background:#34D399;display:inline-block"></span>Online now · recorded to improve our service</div></div><div id="ctChatClose" style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;color:rgba(15,17,21,.65);font-size:17px">✕</div></div><div id="ctChatLog" style="flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px"></div><div style="display:flex;gap:8px;padding:10px;border-top:1px solid rgba(15,23,42,.12)"><input id="ctChatIn" placeholder="Ask Maya anything..." style="flex:1;padding:10px 12px;border-radius:10px;border:1px solid rgba(15,23,42,.12);background:#F4F6FA;color:#0F1115;font-size:13px;outline:none;font-family:Inter,sans-serif"/><button id="ctChatSend" style="padding:10px 14px;border-radius:10px;border:none;background:#FFD166;color:#080D18;font-weight:700;font-size:13px;cursor:pointer;font-family:Inter,sans-serif">Send</button></div>';
@@ -8855,7 +8855,7 @@ function ctApDemo(){
   {at:d(31),kind:"review",detail:{came_back:5,revenue:940,spent:193.5,from:d(75)},message:"Since "+md(75)+": 41 messages, 9 postcards and 15 gifts went out. 5 of those customers came back and spent about $940. Postcards and gifts cost $193.50."},
   {at:d(33),kind:"step_paused",detail:{step:"gift",sent:15,came_back:1,cost:180,profit:0},message:"Paused the mailed gift step to protect your money: 15 customers got it, 1 came back. It cost $180 and brought about $0 in extra profit. Messages keep going. You can turn it back on any time."},
   {at:d(75),kind:"started",message:"Your plan is on. From here it runs by itself: new orders sync every hour and customers who come back stop getting messages."},
-  {at:d(76),kind:"plan_ready",detail:{slipping:119,year_value:114030},message:"Your win-back plan is ready: 119 customers are slipping away, worth about $114,030 a year to you. Tap Start to turn it on."},
+  {at:d(76),kind:"plan_ready",detail:{slipping:4},message:"Your win-back plan is ready: 4 customers are slipping away. Tap Start to turn it on."},
   {at:d(76),kind:"rhythm_ready",message:"Learned each customer's own visit rhythm from your sales history."}]};
 }
 async function ctApLoad(){
@@ -8866,7 +8866,7 @@ async function ctApLoad(){
  }catch(e){CTAP.err=String(e&&e.message||e);}
  CTAP.loading=false;ctApPaint();
 }
-function ctApPaint(){var a=document.getElementById("ctApBox");if(a){a.innerHTML=ctApInner();a.hidden=!CTAP.open;}var l=document.getElementById("ctApLine");if(l)l.innerHTML=ctApLineInner();var b=document.getElementById("ctApAttn");if(b)b.innerHTML=ctApAttnInner();}
+function ctApPaint(){var a=document.getElementById("ctApBox");if(a){a.innerHTML=ctApInner();a.hidden=!CTAP.open;}var l=document.getElementById("ctApLine");if(l)l.innerHTML=ctApLineInner();var nd=document.getElementById("ctCalmNeeds");if(nd)nd.textContent=(CTAP.d&&CTAP.d.state&&CTAP.d.state.needs_attention)?"":"Nothing needs you.";var b=document.getElementById("ctApAttn");if(b)b.innerHTML=ctApAttnInner();}
 function ctApShowTest(){return /[?&]planpreview=1/.test(location.search);}
 function ctApRows(){var d=CTAP.d;if(!d||!Array.isArray(d.log))return [];return d.log.filter(function(x){return x&&x.message&&(!x.test||ctApShowTest());});}
 function ctApDot(k){return k==="needs_attention"?"#D03B3B":(k==="step_paused"||k==="reminder"||k==="paused_by_owner")?"#E0A100":"#0CA30C";}
@@ -8918,6 +8918,48 @@ function ctApAttnInner(){
  return '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;border-radius:18px;background:#FDECEC;margin-bottom:16px">'
   +'<div style="flex:1;min-width:220px;font-size:13.5px;color:#0F1115;line-height:1.45"><b style="color:#B42318">Needs your attention:</b> '+m+' Reconnect it so customers who already came back don\'t get win-back messages.</div>'
   +'<button class="btn btn-gold" style="font-size:13px" onclick="dGo(\'settings\')">Reconnect</button></div>';
+}
+/*ct-calm-overview*/
+function ctCalmOn(){return !/[?&]calm=0/.test(location.search);}
+function ctCalmMoney(v){return "$"+Math.round(Number(v)||0).toLocaleString();}
+function ctCalmOverview(u,c,o){
+ var mine=(Array.isArray(c)?c:[]).filter(function(x){var n=String((x&&x.name)||"");return n.indexOf("Playbook:")===0||n.indexOf("Welcome Journey:")===0||n.indexOf("Plan:")===0;});
+ var running=mine.length>0;
+ var top=running?(((typeof spAutoStart==="function")?spAutoStart(c):"")||ctApAttn()):((typeof spOverviewCard==="function")?spOverviewCard(c):ctApAttn());
+ return '<div class="ct-calm" style="max-width:680px;margin:8px auto 0">'+top+ctCalmNote(u,o,running)+(running?ctApBox():"")+ctCalmMailer()+'</div>';
+}
+function ctCalmNote(u,o,running){
+ var all=u.reduce(function(a,x){return a+(Number(x.total_spent)||0);},0);
+ var risk=Math.max(0,Number(o.atRisk)||0),won=Math.max(0,Number(o.rev)||0),keep=Math.max(0,Math.round(all-risk));
+ var bar='<div role="img" aria-label="Keeping '+ctCalmMoney(keep)+', at risk '+ctCalmMoney(risk)+', won back '+ctCalmMoney(won)+'" style="display:flex;gap:2px;height:14px;border-radius:5px;overflow:hidden;margin-top:6px">'
+  +(keep?'<div style="flex:'+keep+' 1 0;background:#0CA30C"></div>':'')+(risk?'<div style="flex:'+risk+' 1 0;background:#D03B3B"></div>':'')+(won?'<div style="flex:'+won+' 1 0;background:#0B62D6"></div>':'')+'</div>'
+  +'<div style="display:flex;flex-wrap:wrap;gap:20px;font-size:13.5px;color:#3A3F47;margin-top:10px">'
+  +'<span><b style="color:#0F1115">'+ctCalmMoney(keep)+'</b> keeping</span><span><b style="color:#0F1115">'+ctCalmMoney(risk)+'</b> at risk</span><span><b style="color:#0F1115">'+ctCalmMoney(won)+'</b> won back</span></div>';
+ var box='padding:30px 34px;border-radius:24px;background:#F6F7F9;margin-bottom:14px';
+ if(!running)return '<div style="'+box+'"><div style="font:800 17px/1.2 Nunito,sans-serif;color:#0F1115">Your customers, in dollars</div>'+bar+'</div>';
+ var n=o.won,head;
+ if(n>0)head=n+" regular"+(n===1?"":"s")+" came back and spent "+ctCalmMoney(o.rev)+".";
+ else if(o.sent>0)head="We reached "+o.sent+" customer"+(o.sent===1?"":"s")+". Most come back 2 to 6 weeks after the first nudge.";
+ else head="Your plan is watching "+u.length+" customer"+(u.length===1?"":"s")+".";
+ var sub=(o.dorm>0?"We're reaching out to the "+o.dorm+" who "+(o.dorm===1?"is":"are")+" slipping. ":"No one is slipping right now. ")
+  +'<span id="ctCalmNeeds">'+((CTAP.d&&CTAP.d.state&&CTAP.d.state.needs_attention)?"":"Nothing needs you.")+'</span>';
+ var mon=new Date().toLocaleDateString(undefined,{month:"long"});
+ return '<div style="'+box+'">'
+  +'<div style="font:600 26px/1.1 Caveat,cursive;color:#3A3F47;margin-bottom:12px">'+mon+', from Clicktide</div>'
+  +'<div style="font:800 28px/1.25 Nunito,sans-serif;color:#0F1115">'+ctApE(head)+'</div>'
+  +'<div style="font-size:15.5px;line-height:1.55;color:#3A3F47;margin:12px 0 14px">'+sub+'</div>'
+  +bar
+  +'<div style="display:flex;flex-wrap:wrap;gap:18px;margin-top:18px;font-size:13.5px;font-weight:700">'
+  +'<a href="#" onclick="ctApToggle();return false" style="color:#0F1115">See history</a>'
+  +'<a href="#" onclick="dGo(\'campaigns\');return false" style="color:#0F1115">Campaigns</a></div>'
+  +'</div>';
+}
+function ctCalmMailer(){
+ var site=(typeof bizLock!=="undefined"&&bizLock&&bizLock.website)||"";
+ if(site||window._ctShowMailer)return (typeof ctAutoMailerSlot==="function")?ctAutoMailerSlot():"";
+ return '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 20px;border-radius:18px;border:1px solid #E7E8EB">'
+  +'<span style="font-size:14px;color:#0F1115">Optional: add your website for a welcome-back mailer</span>'
+  +'<button class="btn btn-ghost" style="font-size:13px" onclick="window._ctShowMailer=1;dLoad()">Add</button></div>';
 }
 function ctApBox(){setTimeout(ctApLoad,0);return '<div id="ctApBox"'+(CTAP.open?'':' hidden')+'>'+ctApInner()+'</div>';}
 function ctApAttn(){setTimeout(ctApLoad,0);return '<div id="ctApAttn">'+ctApAttnInner()+'</div>';}

@@ -55,7 +55,7 @@ function ctApDemo(){
   {at:d(31),kind:"review",detail:{came_back:5,revenue:940,spent:193.5,from:d(75)},message:"Since "+md(75)+": 41 messages, 9 postcards and 15 gifts went out. 5 of those customers came back and spent about $940. Postcards and gifts cost $193.50."},
   {at:d(33),kind:"step_paused",detail:{step:"gift",sent:15,came_back:1,cost:180,profit:0},message:"Paused the mailed gift step to protect your money: 15 customers got it, 1 came back. It cost $180 and brought about $0 in extra profit. Messages keep going. You can turn it back on any time."},
   {at:d(75),kind:"started",message:"Your plan is on. From here it runs by itself: new orders sync every hour and customers who come back stop getting messages."},
-  {at:d(76),kind:"plan_ready",detail:{slipping:119,year_value:114030},message:"Your win-back plan is ready: 119 customers are slipping away, worth about $114,030 a year to you. Tap Start to turn it on."},
+  {at:d(76),kind:"plan_ready",detail:{slipping:4},message:"Your win-back plan is ready: 4 customers are slipping away. Tap Start to turn it on."},
   {at:d(76),kind:"rhythm_ready",message:"Learned each customer's own visit rhythm from your sales history."}]};
 }
 async function ctApLoad(){

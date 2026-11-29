@@ -53,7 +53,8 @@ Everything it does goes to `autopilot_log` in plain words. Owners read their own
 
 ## Preview
 
-https://0eb1a3d9.clicktide-app.pages.dev/?demo=1
+https://10ea541b.clicktide-app.pages.dev/?demo=1
 
 - There is no separate box and no "autopilot" wording on the dashboard (owner: "it's so much on the screen"). The green "Your plan is running" strip's second line shows the latest result, for example "Since Oct 29: 3 came back · +$612 · cost $6 · See history". "See history" opens one short line per entry, with the full sentence on tap. A step paused since the last result shows once as one amber line. The sample numbers match the demo's own 30-day numbers ($612, 3 back).
 - To see the red banner in the demo, run `CTAP.d.state.needs_attention="sync_failing";ctApPaint()` in the browser console.
+- **Calm Overview (option C, owner's pick, 2026-11-29):** `site-patches/calm_overview_patch.py`, applied after the autopilot patch. The Overview is now one monthly note from Clicktide and one bar chart, with "See history" and "Campaigns" links. The repeated cards are gone. Add `?calm=0` to see the old layout. Design canvas with the 3 options: https://claude.ai/artifact/FBRZvP18mBaHugv8v238Xt
