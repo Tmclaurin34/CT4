@@ -5598,6 +5598,17 @@ var CTAM_T={
  nails:{you:"Your <span>nails,</span><br>remembered.",sub:"From your appointments this year",stats:[["3 wks","Your usual rhythm","Time for a fresh set"],["Gel","Your usual service","Gel manicure"],["Sat","Your usual day","Late morning"]],head:"Alex, your nails<br>are <span>due.</span>",lede:"It's been a little longer than usual. Book your next set and there's something inside to welcome you back.",newT:"New this season",backH:"Same chair.<br>Same artists.<br>Your nails, looked after.",last:"Last visit: Sept 22. We noticed!",offers:[["Free nail art","on any set"],["$10 off","any service $50+"],["$20 off","any service $90+"]]},
  auto:{you:"Your <span>car,</span><br>remembered.",sub:"From your service visits",stats:[["5k mi","Since your last service","Probably time for a check"],["Oil","Your usual service","Synthetic blend"],["6 mo","Your usual rhythm","Right on schedule"]],head:"Alex, your car<br>is <span>due.</span>",lede:"It's been about six months since we saw you. Book your next service and there's something inside for you.",newT:"What we can do",backH:"Same bays.<br>Same crew.<br>Same honest work.",last:"Last service: May 30. We noticed!",offers:[["Free inspection","with any service"],["$15 off","a service of $75+"],["$40 off","a service of $250+"]]}
 };
+/*ct-text-fit*/
+function ctamTrimName(t,max){t=String(t||"").replace(/\s+/g," ").trim();max=max||40;
+ var cut=t.length>=48; // the website reader stops at 50 characters: the last word may be half a word
+ if(cut){var i=t.lastIndexOf(" ");if(i>0)t=t.slice(0,i);}
+ if(t.length>max){t=t.slice(0,max);var j=t.lastIndexOf(" ");if(j>0)t=t.slice(0,j);cut=true;}
+ if(cut&&(t.match(/\(/g)||[]).length>(t.match(/\)/g)||[]).length)t=t.slice(0,t.lastIndexOf("(")); // no half-open "(4"
+ t=t.replace(/(\s+(x|&|\+|-|–|—|with|and))+$/i,"").replace(/[\s,;:\-–—]+$/,"").trim();
+ return cut?t+"…":t;}
+function ctamHeadName(raw,type){var n=String(raw||"").replace(/\s+/g," ").trim();
+ var fall={retail:"New arrivals",restaurant:"New on the menu",cafe:"New on the menu",salon:"Our newest look",nails:"Our newest looks",gym:"New classes",auto:"New services"}[type]||"Something new";
+ return (!n||n.length>26||n.split(" ").length>5)?fall:ctamEsc(n);}
 function ctamType(){var nm=String(((typeof bizLock!=="undefined"&&bizLock&&bizLock.business_name)||"")+" "+(CTAM.site||"")+" "+((CTAM.scan&&CTAM.scan.business_name)||"")).toLowerCase();if(/\bnails?\b|nailbar|nail bar|manicure/.test(nm))return "nails";var map={gym:"gym",fitness:"gym",cafe:"cafe",coffee:"cafe",bakery:"cafe",restaurant:"restaurant",bar:"restaurant",salon:"salon",barber:"salon",spa:"salon",beauty:"salon",nails:"salon",retail:"retail",auto:"auto",carwash:"auto"};
  var own=String((typeof bizLock!=="undefined"&&bizLock&&bizLock.business_type)||"").toLowerCase();
  for(var k in map){if(own.indexOf(k)>=0)return map[k];}
@@ -5672,13 +5683,13 @@ function ctamRenderCat(side){
  function bg(n,extra){var q=ph(n);return q?'style="'+ctamPhotoCss(q)+(extra||"")+'"':'style="background:linear-gradient(160deg,'+p+','+d+')'+(extra||"")+'"';}
  var mo=new Date().getMonth(),holiday=(mo===10||mo===11);
  var exp="Now – Jan. 4, 2027";
- var svc=(sc.services||[]).filter(function(x){return x&&x.name;}),newName=svc[0]?ctamEsc(svc[0].name):"Our newest look";
- var cap=svc.length?svc.slice(0,6).map(function(x){return ctamEsc(x.name)+(x.price?", "+ctamEsc(x.price):"");}).join(". ")+".":(sc.facts||[]).slice(0,4).map(ctamEsc).join(". ")+".";
+ var svc=(sc.services||[]).filter(function(x){return x&&x.name;}),newName=ctamHeadName(svc[0]&&svc[0].name,type);
+ var cap=svc.length?svc.slice(0,6).map(function(x){return ctamEsc(ctamTrimName(x.name))+(x.price?", "+ctamEsc(x.price):"");}).join(". ")+".":(sc.facts||[]).slice(0,4).map(ctamEsc).join(". ")+".";
  var logoU=(typeof brandLogoUrl!=="undefined"&&brandLogoUrl)||(bizLock&&bizLock.logo_url)||(sc.logo&&(sc.logo.enhanced||sc.logo.url))||"";
  var vars="--p:"+p+";--d:"+d+";";
  if(side==="outside")return '<div class="m vs" style="'+vars+'">'
   +'<div class="pn vsfull" '+bg(1)+'><div class="vsshade"></div><div class="vsbot"><div class="vsh">'+C.back+'</div><div class="vssub">'+C.backSub+'</div></div><div class="smp" style="color:#fff">Sample · made automatically by Clicktide</div></div>'
-  +'<div class="pn vsaddr" '+bg(2)+'><div class="vstint"></div><div class="vsnew"><div class="vseb">'+(svc.length?"New":"Inside, just for you")+'</div><div class="vsserif">'+(svc.length?newName:T.you.replace(/<[^>]+>/g," ").replace(/\s+/g," "))+'</div><div class="vsital">'+ctamEsc((function(t){t=String(t||"Made just for you");if(t.length<=64)return t;t=t.slice(0,64);return t.slice(0,t.lastIndexOf(" ")).replace(/[,;:\-–]+$/,"")+"…";})(sc.tagline))+'</div></div>'
+  +'<div class="pn vsaddr" '+bg(2)+'><div class="vstint"></div><div class="vsnew"><div class="vseb">'+(svc.length&&!/^(new|our newest|something new)/i.test(newName)?"New":"Inside, just for you")+'</div><div class="vsserif">'+(svc.length?newName:T.you.replace(/<[^>]+>/g," ").replace(/\s+/g," "))+'</div><div class="vsital">'+ctamEsc((function(t){t=String(t||"Made just for you");if(t.length<=64)return t;t=t.slice(0,64);return t.slice(0,t.lastIndexOf(" ")).replace(/[,;:\-–]+$/,"")+"…";})(sc.tagline))+'</div></div>'
   +'<div class="vslabel"><div class="vsind">PRESORTED STD<br>US POSTAGE PAID</div><div class="vsto">Alex Sample<br>100 Example Ave<br>Hometown, NY 10000</div><div class="vsqrline"><span class="qrb s"></span><span>Scan for your offers.<br>Rather not get mail? Tell us in person.</span></div></div>'
   +'<div class="smp" style="color:#fff">Sample address</div></div>'
   +'<div class="pn vsfull" '+bg(0)+'><div class="vsshade top"></div><div class="vsshade"></div><div class="vsbrand">'+(logoU?'<img src="'+ctamEsc(logoU)+'" alt="">':"")+'<span>'+name+'</span></div>'
@@ -5689,7 +5700,7 @@ function ctamRenderCat(side){
    :'<div class="pn vsfull" '+bg(3)+'><div class="vsnew"><div class="vseb">Your '+name+'</div><div class="vsserif">'+T.you.replace(/<[^>]+>/g," ").replace(/\s+/g," ")+'</div><div class="vsstats">'+T.stats.map(function(x){return '<div><span>'+x[0]+'</span>'+x[1]+'</div>';}).join("")+'</div><div class="vsital" style="font-size:24px;margin-top:26px">'+T.last+'</div></div><div class="smp" style="color:#fff">Sample customer data</div></div>')
   +(ps.length>=4?'<div class="pn vsgrid"><div class="vsg">'+[4,5,6,7,0,1,2].filter(function(n){return n<ps.length;}).slice(0,4).map(function(n,i,a){/*ct-grid-odd*/return '<div class="vst" '+bg(n,(a.length%2&&i===a.length-1)?';grid-column:1/-1':'')+'></div>';}).join("")+'</div>'
   +'<div class="vsgt">'+C.gridT+'</div><div class="vsgs">'+C.gridSub+'</div><div class="vsfine">'+cap+'</div></div>'
-  :'<div class="pn vsgrid vslist"><div class="vsgt" style="margin-top:40px">'+C.gridT+'</div><div class="vsgs">'+C.gridSub+'</div><div class="vsul">'+svc.slice(0,6).map(function(x){return ctamEsc(x.name)+(x.price?' <b>'+ctamEsc(x.price)+'</b>':"");}).concat((sc.facts||[]).map(ctamEsc)).slice(0,6).map(function(t){return '<div>'+t+'</div>';}).join("")+'</div></div>')
+  :'<div class="pn vsgrid vslist"><div class="vsgt" style="margin-top:40px">'+C.gridT+'</div><div class="vsgs">'+C.gridSub+'</div><div class="vsul">'+svc.slice(0,6).map(function(x){return ctamEsc(ctamTrimName(x.name))+(x.price?' <b>'+ctamEsc(x.price)+'</b>':"");}).concat((sc.facts||[]).map(ctamEsc)).slice(0,6).map(function(t){return '<div>'+t+'</div>';}).join("")+'</div></div>')
   +'<div class="pn vscoup">'+T.offers.map(function(o,i){return (i?'<div class="vsdiv"></div>':"")+'<div class="vsc"><div class="vsdate">'+exp+'</div><div class="vsbig">'+ctamEsc(o[0])+'</div><div class="vsw">'+ctamEsc(o[1])+'</div><div class="vsnm">'+name+'</div></div>';}).join("")
   +'<div class="vscode"><span class="qrb s"></span><span>Show this or scan at the counter<br>Code <b>CT-8R2T</b> · one use per offer</span></div><div class="smp" style="color:#fff">Sample offers</div></div>'
   +'</div>';
