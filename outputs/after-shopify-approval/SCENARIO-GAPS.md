@@ -70,7 +70,7 @@ Result: 13 pass, 8 pass with caveats, 1 fails.
 
 25. **Security follow-ups from the 2026-11-29 review** (the owner asked "how do we make sure it's secure"):
     - **Live site:** apply `site-patches/safe_color_patch.py` to the production index, together with the redesign. The live postcard preview still puts the brand color into the page unchecked. Nothing is exploitable today: all 11 saved colors are real color codes, and the website reader only outputs `#rrggbb`.
-    - **Database guard (needs the owner's OK; live table):** `alter table clicktide add constraint brand_color_hex check (brand_color is null or brand_color ~* '^#[0-9a-f]{6}$')`. All current values pass.
+    - **Database guard: already in place.** `clicktide_brand_color_hex` (from migration `20261128053754 clicktide_brand_color_font`) accepts only `#rrggbb` or no color. Tested 2026-11-29 in a rolled-back block: real color and no color accepted; the attack string, "red" and empty text rejected.
     - **Older advisor warning (needs the owner's OK):** `clicktide_is_staff` can be called by logged-out visitors. It answers "no" for them, but revoking anon access is tidier. Check the back office still works afterwards.
     - **Website logos** saved by the mail card: copy them into the `logos` bucket (also in SELF-MAILER-RUNBOOK step 5).
     - **Not ours to change:** `pg_net` sits in the public schema (Supabase's own warning, existing since the start).
