@@ -59,7 +59,7 @@ cardprice, giftprice, giftm = ro["B12"].value, ro["B14"].value, ro["B15"].value
 cardprofit = cardprice - K["postcard"] - cardprice * (K["card_pct"] + K["card_fixed"] / 50)
 plan_total = {x["plan"]: x["total_cost"] for x in plans}
 biz = []
-for col in range(3, 8):
+for col in range(3, 9):
     name = ro.cell(17, col).value
     plan, cust, tick, iv, m, gifts = [ro.cell(rr, col).value for rr in range(18, 24)]
     regs = round(cust * slip); allc = round(regs / regshare); back = max(1, round(regs * rate)); extra = regs * (rate - base)

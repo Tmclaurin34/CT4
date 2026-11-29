@@ -1,19 +1,34 @@
 {
  "rows": [
   {
-   "business": "Coffee shop",
+   "business": "Barbershop",
    "plan": "Local",
+   "customers": 180,
+   "ticket": 35,
+   "customers_back": 1,
+   "truly_extra": 0.6,
+   "extra_profit_3mo": 39,
+   "extra_profit_12mo": 80,
+   "business_spends": 92,
+   "return_3mo": 0.4,
+   "return_12mo": 0.9,
+   "clicktide_revenue": 90,
+   "clicktide_profit": 77
+  },
+  {
+   "business": "Coffee shop",
+   "plan": "Growth",
    "customers": 800,
    "ticket": 9,
    "customers_back": 6,
    "truly_extra": 2.5,
    "extra_profit_3mo": 134,
    "extra_profit_12mo": 272,
-   "business_spends": 126,
-   "return_3mo": 1.1,
-   "return_12mo": 2.2,
-   "clicktide_revenue": 126,
-   "clicktide_profit": 90
+   "business_spends": 270,
+   "return_3mo": 0.5,
+   "return_12mo": 1.0,
+   "clicktide_revenue": 270,
+   "clicktide_profit": 174
   },
   {
    "business": "Hair salon",
@@ -28,22 +43,7 @@
    "return_3mo": 0.9,
    "return_12mo": 1.8,
    "clicktide_revenue": 258,
-   "clicktide_profit": 172
-  },
-  {
-   "business": "Restaurant",
-   "plan": "Growth",
-   "customers": 1500,
-   "ticket": 45,
-   "customers_back": 12,
-   "truly_extra": 4.8,
-   "extra_profit_3mo": 598,
-   "extra_profit_12mo": 1213,
-   "business_spends": 343,
-   "return_3mo": 1.7,
-   "return_12mo": 3.5,
-   "clicktide_revenue": 310,
-   "clicktide_profit": 191
+   "clicktide_profit": 169
   },
   {
    "business": "Boutique",
@@ -58,7 +58,22 @@
    "return_3mo": 0.6,
    "return_12mo": 1.2,
    "clicktide_revenue": 276,
-   "clicktide_profit": 178
+   "clicktide_profit": 176
+  },
+  {
+   "business": "Restaurant",
+   "plan": "Scale",
+   "customers": 1500,
+   "ticket": 45,
+   "customers_back": 12,
+   "truly_extra": 4.8,
+   "extra_profit_3mo": 598,
+   "extra_profit_12mo": 1213,
+   "business_spends": 493,
+   "return_3mo": 1.2,
+   "return_12mo": 2.5,
+   "clicktide_revenue": 460,
+   "clicktide_profit": 278
   },
   {
    "business": "Gym / studio",
@@ -73,13 +88,13 @@
    "return_3mo": 3.8,
    "return_12mo": 7.7,
    "clicktide_revenue": 442,
-   "clicktide_profit": 281
+   "clicktide_profit": 272
   }
  ],
  "meta": [
   {
    "label": "build_dashboard_data.py",
-   "value": "#!/usr/bin/env python3\n\"\"\"Data for the Clicktide Financial Picture dashboard (2026-11-29).\nReads the assumptions straight from clicktide-cost-model.xlsx (same numbers as its formulas) and\nwrites four JSON files {rows, meta}. Usage: python3 build_dashboard_data.py <out_dir>\"\"\"\nimport json, os, sys\nfrom openpyxl import load_workbook\n\nOUT = sys.argv[1]\nHERE = os.path.dirname(os.path.abspath(__file__))\nwb = load_workbook(os.path.join(HERE, \"clicktide-cost-model.xlsx\"))\nCODE = open(os.path.abspath(__file__)).read()\n\nu = wb[\"Unit costs\"]\nK = {u.cell(r, 1).value: u.cell(r, 4).value for r in range(5, u.max_row + 1) if u.cell(r, 1).value}\np = wb[\"Per business per month\"]\nPRICE = {\"Local\": p[\"C5\"].value, \"Growth\": p[\"D5\"].value, \"Scale\": p[\"E5\"].value}\nSHOP = {\"Local\": p[\"C6\"].value, \"Growth\": p[\"D6\"].value, \"Scale\": p[\"E6\"].value}\nLINES = []\nr = 7\nwhile p.cell(r, 2).value:\n    LINES.append((p.cell(r, 1).value, p.cell(r, 2).value, p.cell(r, 3).value, p.cell(r, 4).value, p.cell(r, 5).value))\n    r += 1\nfx = wb[\"Fixed monthly\"]\nFIXED_TOTAL = 0.0\nfor rr in range(4, 13):\n    v = fx.cell(rr, 3).value\n    FIXED_TOTAL += (200 * K[\"scan\"]) if isinstance(v, str) else (v or 0)\nN_BIZ = fx[\"B14\"].value\nFIXED_SHARE = FIXED_TOTAL / N_BIZ\n\nGROUP = {\"email\": \"Emails\", \"sms\": \"Included texts\", \"phone_no\": \"Texting number + registration\",\n         \"tendlc_mo\": \"Texting number + registration\", \"maya\": \"AI (Maya, suggestions, writing)\",\n         \"ai_suggest\": \"AI (Maya, suggestions, writing)\", \"ai_write\": \"AI (Maya, suggestions, writing)\",\n         \"scan\": \"Website, Instagram, photos\", \"ig\": \"Website, Instagram, photos\", \"enhance\": \"Website, Instagram, photos\",\n         \"addr\": \"Website, Instagram, photos\"}\nplans, lines = [], []\nfor i, plan in enumerate((\"Local\", \"Growth\", \"Scale\")):\n    price = PRICE[plan]\n    groups = {}\n    for name, key, *q in LINES:\n        groups[GROUP[key]] = groups.get(GROUP[key], 0) + q[i] * K[key]\n    pay = SHOP[plan] * price * K[\"shop_pct\"] + (1 - SHOP[plan]) * (price * K[\"card_pct\"] + K[\"card_fixed\"])\n    usage = sum(groups.values())\n    total = usage + pay + FIXED_SHARE\n    plans.append({\"plan\": plan, \"price\": price, \"usage_cost\": round(usage, 2), \"payment_fees\": round(pay, 2),\n                  \"fixed_share\": round(FIXED_SHARE, 2), \"total_cost\": round(total, 2),\n                  \"profit\": round(price - total, 2), \"margin\": round((price - total) / price, 4)})\n    for g, v in groups.items():\n        lines.append({\"plan\": plan, \"part\": g, \"amount\": round(v, 2)})\n    lines.append({\"plan\": plan, \"part\": \"Payment fees\", \"amount\": round(pay, 2)})\n    lines.append({\"plan\": plan, \"part\": \"Share of fixed costs\", \"amount\": round(FIXED_SHARE, 2)})\n    lines.append({\"plan\": plan, \"part\": \"Profit\", \"amount\": round(price - total, 2)})\n\nro = wb[\"Results & ROI\"]\nB = {ro.cell(rr, 1).value: ro.cell(rr, 2).value for rr in range(5, 16)}\nslip, rate, base = ro[\"B5\"].value, ro[\"B6\"].value, ro[\"B7\"].value\nregshare, cardshare, offeruse, stay = ro[\"B8\"].value, ro[\"B9\"].value, ro[\"B10\"].value, ro[\"B11\"].value\ncardprice, giftprice, giftm = ro[\"B12\"].value, ro[\"B14\"].value, ro[\"B15\"].value\ncardprofit = cardprice - K[\"postcard\"] - cardprice * (K[\"card_pct\"] + K[\"card_fixed\"] / 50)\nplan_total = {x[\"plan\"]: x[\"total_cost\"] for x in plans}\nbiz = []\nfor col in range(3, 8):\n    name = ro.cell(17, col).value\n    plan, cust, tick, iv, m, gifts = [ro.cell(rr, col).value for rr in range(18, 24)]\n    regs = round(cust * slip); allc = round(regs / regshare); back = max(1, round(regs * rate)); extra = regs * (rate - base)\n    credit = 0 if tick < 15 else max(5, round(tick * .1 / 5) * 5)\n    p90 = extra * tick * (90 / iv) * m; p12 = extra * tick * (365 / iv) * stay * m\n    cards = round(allc * cardshare)\n    spend = PRICE[plan] + cards * cardprice + back * offeruse * credit + gifts * giftprice\n    rev = PRICE[plan] + cards * cardprice + gifts * giftprice\n    prof = PRICE[plan] - plan_total[plan] + cards * cardprofit + gifts * giftprice * giftm\n    biz.append({\"business\": name, \"plan\": plan, \"customers\": cust, \"ticket\": tick, \"customers_back\": back,\n                \"truly_extra\": round(extra, 1), \"extra_profit_3mo\": round(p90), \"extra_profit_12mo\": round(p12),\n                \"business_spends\": round(spend), \"return_3mo\": round(p90 / spend, 1), \"return_12mo\": round(p12 / spend, 1),\n                \"clicktide_revenue\": round(rev), \"clicktide_profit\": round(prof)})\n\navg_var = sum(b[\"clicktide_profit\"] + FIXED_SHARE for b in biz) / len(biz)\navg_rev = sum(b[\"clicktide_revenue\"] for b in biz) / len(biz)\ngrowth = [{\"businesses\": n, \"monthly_revenue\": round(n * avg_rev), \"monthly_profit\": round(n * avg_var - FIXED_TOTAL)}\n          for n in (10, 25, 50, 100, 200)]\n\nmeta = [{\"label\": \"build_dashboard_data.py\", \"value\": CODE, \"type\": \"code\", \"lang\": \"python\"},\n        {\"label\": \"Input\", \"value\": \"clicktide-cost-model.xlsx (Unit costs, Per business per month, Fixed monthly, Results & ROI)\"}]\nos.makedirs(OUT, exist_ok=True)\nfor name, rows in ((\"plans\", plans), (\"cost_parts\", lines), (\"business_types\", biz), (\"growth\", growth)):\n    json.dump({\"rows\": rows, \"meta\": meta}, open(os.path.join(OUT, name + \".json\"), \"w\"), indent=1)\nprint(json.dumps({\"plans\": plans, \"growth\": growth, \"fixed_total\": round(FIXED_TOTAL, 2)}, indent=1))\n",
+   "value": "#!/usr/bin/env python3\n\"\"\"Data for the Clicktide Financial Picture dashboard (2026-11-29).\nReads the assumptions straight from clicktide-cost-model.xlsx (same numbers as its formulas) and\nwrites four JSON files {rows, meta}. Usage: python3 build_dashboard_data.py <out_dir>\"\"\"\nimport json, os, sys\nfrom openpyxl import load_workbook\n\nOUT = sys.argv[1]\nHERE = os.path.dirname(os.path.abspath(__file__))\nwb = load_workbook(os.path.join(HERE, \"clicktide-cost-model.xlsx\"))\nCODE = open(os.path.abspath(__file__)).read()\n\nu = wb[\"Unit costs\"]\nK = {u.cell(r, 1).value: u.cell(r, 4).value for r in range(5, u.max_row + 1) if u.cell(r, 1).value}\np = wb[\"Per business per month\"]\nPRICE = {\"Local\": p[\"C5\"].value, \"Growth\": p[\"D5\"].value, \"Scale\": p[\"E5\"].value}\nSHOP = {\"Local\": p[\"C6\"].value, \"Growth\": p[\"D6\"].value, \"Scale\": p[\"E6\"].value}\nLINES = []\nr = 7\nwhile p.cell(r, 2).value:\n    LINES.append((p.cell(r, 1).value, p.cell(r, 2).value, p.cell(r, 3).value, p.cell(r, 4).value, p.cell(r, 5).value))\n    r += 1\nfx = wb[\"Fixed monthly\"]\nFIXED_TOTAL = 0.0\nfor rr in range(4, 13):\n    v = fx.cell(rr, 3).value\n    FIXED_TOTAL += (200 * K[\"scan\"]) if isinstance(v, str) else (v or 0)\nN_BIZ = fx[\"B14\"].value\nFIXED_SHARE = FIXED_TOTAL / N_BIZ\n\nGROUP = {\"email\": \"Emails\", \"sms\": \"Included texts\", \"phone_no\": \"Texting number + registration\",\n         \"tendlc_mo\": \"Texting number + registration\", \"maya\": \"AI (Maya, suggestions, writing)\",\n         \"ai_suggest\": \"AI (Maya, suggestions, writing)\", \"ai_write\": \"AI (Maya, suggestions, writing)\",\n         \"scan\": \"Website, Instagram, photos\", \"ig\": \"Website, Instagram, photos\", \"enhance\": \"Website, Instagram, photos\",\n         \"addr\": \"Website, Instagram, photos\"}\nplans, lines = [], []\nfor i, plan in enumerate((\"Local\", \"Growth\", \"Scale\")):\n    price = PRICE[plan]\n    groups = {}\n    for name, key, *q in LINES:\n        groups[GROUP[key]] = groups.get(GROUP[key], 0) + q[i] * K[key]\n    pay = SHOP[plan] * price * K[\"shop_pct\"] + (1 - SHOP[plan]) * (price * K[\"card_pct\"] + K[\"card_fixed\"])\n    usage = sum(groups.values())\n    total = usage + pay + FIXED_SHARE\n    plans.append({\"plan\": plan, \"price\": price, \"usage_cost\": round(usage, 2), \"payment_fees\": round(pay, 2),\n                  \"fixed_share\": round(FIXED_SHARE, 2), \"total_cost\": round(total, 2),\n                  \"profit\": round(price - total, 2), \"margin\": round((price - total) / price, 4)})\n    for g, v in groups.items():\n        lines.append({\"plan\": plan, \"part\": g, \"amount\": round(v, 2)})\n    lines.append({\"plan\": plan, \"part\": \"Payment fees\", \"amount\": round(pay, 2)})\n    lines.append({\"plan\": plan, \"part\": \"Share of fixed costs\", \"amount\": round(FIXED_SHARE, 2)})\n    lines.append({\"plan\": plan, \"part\": \"Profit\", \"amount\": round(price - total, 2)})\n\nro = wb[\"Results & ROI\"]\nB = {ro.cell(rr, 1).value: ro.cell(rr, 2).value for rr in range(5, 16)}\nslip, rate, base = ro[\"B5\"].value, ro[\"B6\"].value, ro[\"B7\"].value\nregshare, cardshare, offeruse, stay = ro[\"B8\"].value, ro[\"B9\"].value, ro[\"B10\"].value, ro[\"B11\"].value\ncardprice, giftprice, giftm = ro[\"B12\"].value, ro[\"B14\"].value, ro[\"B15\"].value\ncardprofit = cardprice - K[\"postcard\"] - cardprice * (K[\"card_pct\"] + K[\"card_fixed\"] / 50)\nplan_total = {x[\"plan\"]: x[\"total_cost\"] for x in plans}\nbiz = []\nfor col in range(3, 9):\n    name = ro.cell(17, col).value\n    plan, cust, tick, iv, m, gifts = [ro.cell(rr, col).value for rr in range(18, 24)]\n    regs = round(cust * slip); allc = round(regs / regshare); back = max(1, round(regs * rate)); extra = regs * (rate - base)\n    credit = 0 if tick < 15 else max(5, round(tick * .1 / 5) * 5)\n    p90 = extra * tick * (90 / iv) * m; p12 = extra * tick * (365 / iv) * stay * m\n    cards = round(allc * cardshare)\n    spend = PRICE[plan] + cards * cardprice + back * offeruse * credit + gifts * giftprice\n    rev = PRICE[plan] + cards * cardprice + gifts * giftprice\n    prof = PRICE[plan] - plan_total[plan] + cards * cardprofit + gifts * giftprice * giftm\n    biz.append({\"business\": name, \"plan\": plan, \"customers\": cust, \"ticket\": tick, \"customers_back\": back,\n                \"truly_extra\": round(extra, 1), \"extra_profit_3mo\": round(p90), \"extra_profit_12mo\": round(p12),\n                \"business_spends\": round(spend), \"return_3mo\": round(p90 / spend, 1), \"return_12mo\": round(p12 / spend, 1),\n                \"clicktide_revenue\": round(rev), \"clicktide_profit\": round(prof)})\n\navg_var = sum(b[\"clicktide_profit\"] + FIXED_SHARE for b in biz) / len(biz)\navg_rev = sum(b[\"clicktide_revenue\"] for b in biz) / len(biz)\ngrowth = [{\"businesses\": n, \"monthly_revenue\": round(n * avg_rev), \"monthly_profit\": round(n * avg_var - FIXED_TOTAL)}\n          for n in (10, 25, 50, 100, 200)]\n\nmeta = [{\"label\": \"build_dashboard_data.py\", \"value\": CODE, \"type\": \"code\", \"lang\": \"python\"},\n        {\"label\": \"Input\", \"value\": \"clicktide-cost-model.xlsx (Unit costs, Per business per month, Fixed monthly, Results & ROI)\"}]\nos.makedirs(OUT, exist_ok=True)\nfor name, rows in ((\"plans\", plans), (\"cost_parts\", lines), (\"business_types\", biz), (\"growth\", growth)):\n    json.dump({\"rows\": rows, \"meta\": meta}, open(os.path.join(OUT, name + \".json\"), \"w\"), indent=1)\nprint(json.dumps({\"plans\": plans, \"growth\": growth, \"fixed_total\": round(FIXED_TOTAL, 2)}, indent=1))\n",
    "type": "code",
    "lang": "python"
   },

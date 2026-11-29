@@ -45,7 +45,7 @@ u["A2"].font = Font(name=F, italic=True, color="646A73")
 header(u, 4, ["Key", "Cost item", "Unit", "Cost per unit (USD)", "Confidence", "Source / how it was worked out"])
 UNITS = [
     ("email", "Customer email (Resend, over the plan's included volume)", "per email", 0.0009, "Confirmed", "Resend Pro: $20/mo incl. 50,000, then $0.90 per 1,000 (resend.com/pricing)."),
-    ("sms", "Customer text (Twilio, US long code, ~1.2 segments avg incl. carrier fee)", "per text", 0.0136, "Estimate", "Twilio ~$0.0083/segment + ~$0.003 carrier fee (third-party guides; verify on twilio.com/en-us/sms/pricing/us). x1.2 segments for opt-out wording."),
+    ("sms", "Customer text (Twilio, US long code, ~1.2 segments avg incl. carrier fee)", "per text", 0.0154, "Confirmed", "twilio.com/en-us/sms/pricing/us (Nov 2026): $0.0083 per segment + carrier fee (AT&T $0.0035, T-Mobile $0.0045, Verizon $0.005; ~$0.0045 avg) = ~$0.0128 per segment, x1.2 segments for opt-out wording."),
     ("maya", "Maya answer (Claude Opus 5.5, prompt cached)", "per answer", 0.0100, "Confirmed", "Clicktide's own logs: ~8,900 cached tokens + ~30 new + ~190 out. Opus 5.5 $4/$20 per MTok, cache read $0.20, cache write $5. Cached ~$0.006, first of a burst ~$0.048 -> ~$0.01 average."),
     ("ai_suggest", "AI campaign suggestions run (Claude Haiku 5.5)", "per run", 0.0100, "Estimate", "Haiku 5.5 $0.10/$0.50 per MTok; ~20-40K tokens per run. Not yet measured in logs."),
     ("ai_write", "'Write with AI' draft (Claude Haiku 4.5 via ai-proxy)", "per draft", 0.0050, "Estimate", "ai-proxy still uses claude-haiku-4-5 (about 10x Haiku 5.5's price); max 600 output tokens. Switching to Haiku 5.5 would cut this ~90%."),
@@ -54,7 +54,7 @@ UNITS = [
     ("enhance", "Photo sharpening for print (Cloudinary)", "per photo", 0.0500, "Estimate", "Cloudinary credits; only photos too small to print sharp."),
     ("addr", "Mailing-address check (Google Address Validation)", "per check", 0.0170, "Confirmed", "Google Maps Platform: first 5,000/mo free, then $17 per 1,000 (Pro SKU)."),
     ("postcard", "Postcard 4x6 First Class, printed + mailed (Lob, Developer plan)", "per postcard", 0.9090, "Confirmed", "Lob pricing details, effective 2026-11-01: $0.909 Developer; $0.649 / $0.619 on $260 / $550-a-month plans."),
-    ("phone_no", "Business's own texting number (Twilio)", "per business per month", 1.15, "Estimate", "Twilio US long code list price; verify."),
+    ("phone_no", "Business's own texting number (Twilio)", "per business per month", 1.15, "Confirmed", "twilio.com/en-us/sms/pricing/us (Nov 2026): leased long code $1.15/month."),
     ("tendlc_mo", "Business's texting registration, monthly (10DLC campaign)", "per business per month", 10.00, "Confirmed", "Twilio support: standard campaign $10/mo (sole-proprietor campaign $2/mo)."),
     ("tendlc_once", "Business's texting registration, one-time (brand $46 + campaign vetting $15)", "per business, once", 61.00, "Confirmed", "Twilio support (TCR fees from 2025-08-01). Low-volume brand would be $4.50 instead of $46."),
     ("card_pct", "Card processing on the subscription (Stripe)", "% of charge", 0.029, "Confirmed", "Stripe standard 2.9% + $0.30."),
@@ -103,7 +103,7 @@ for col in "CDE":
     p[f"{col}6"].font, p[f"{col}6"].number_format, p[f"{col}6"].fill = BLUE, PCT, KEY
 p["I6"] = "Shopify installs pay Shopify's 2.9%; web sign-ups pay Stripe's 2.9% + $0.30."
 LINES = [
-    ("Customer emails (win-back, welcome, address asks)", "email", 600, 1500, 3000, "About 2-5 emails per slipping or new customer per month."),
+    ("Customer emails (win-back, welcome, address asks)", "email", 300, 1500, 3000, "About 2-5 emails per slipping or new customer per month."),
     ("Customer texts (included in the plan)", "sms", 0, 1500, 5000, "Local has no texting; Growth 1,500 and Scale 5,000 included (code: PLAN_SMS_LIMITS)."),
     ("Business's texting number", "phone_no", 0, 1, 1, "Each business texts from its own registered number."),
     ("Business's texting registration (monthly)", "tendlc_mo", 0, 1, 1, "Per-business 10DLC campaign fee."),
@@ -282,19 +282,20 @@ for label, val, fmt, key in ASSUME:
     r += 1
 r += 1
 ro.cell(row=r, column=1, value="Business").font = BOLD
-TYPES = [
-    ("Coffee shop", "Local", 800, 9, 10, 0.65, 0),
+TYPES = [  # customers must fit the plan's limit: Local 200, Growth 1,000, Scale unlimited
+    ("Barbershop", "Local", 180, 35, 28, 0.60, 0),
+    ("Coffee shop", "Growth", 800, 9, 10, 0.65, 2),
     ("Hair salon", "Growth", 600, 85, 35, 0.60, 2),
-    ("Restaurant", "Growth", 1500, 45, 21, 0.65, 2),
     ("Boutique", "Growth", 900, 70, 45, 0.45, 2),
+    ("Restaurant", "Scale", 1500, 45, 21, 0.65, 2),
     ("Gym / studio", "Scale", 1200, 60, 7, 0.60, 2),
 ]
-COLS = "CDEFG"
+COLS = "CDEFGH"
 HDR = r
 header(ro, HDR, ["", "Notes"] + [t[0] for t in TYPES])
 INPUT_ROWS = [
     ("Plan (Local / Growth / Scale)", "", 1, None),
-    ("Customers on the list", "", 2, NUM),
+    ("Customers on the list", "Plan limits: Local 200, Growth 1,000, Scale unlimited", 2, NUM),
     ("Average ticket / visit ($)", "", 3, USD),
     ("Usual days between visits", "Typical gaps: cafe 10, gym 7, restaurant 21, salon 35, retail 45", 4, NUM),
     ("Business's profit margin on sales", "Same as the plan card's margin by business type", 5, PCT),
@@ -364,9 +365,9 @@ r += 1
 ro.cell(row=r, column=1, value="How many businesses (input) x average Clicktide profit above = monthly profit").font = BOLD
 c = ro.cell(row=r, column=2, value=50)
 c.font, c.fill = BLUE, KEY
-c = ro.cell(row=r, column=3, value=f"=B{r}*AVERAGE(C{OR['profit']}:G{OR['profit']})")
+c = ro.cell(row=r, column=3, value=f"=B{r}*AVERAGE(C{OR['profit']}:H{OR['profit']})")
 c.font, c.number_format, c.fill = BOLD, USD, TOT
-widths(ro, {"A": 62, "B": 30, "C": 15, "D": 15, "E": 15, "F": 15, "G": 15})
+widths(ro, {"A": 62, "B": 30, "C": 15, "D": 15, "E": 15, "F": 15, "G": 15, "H": 15})
 
 # ---------------- Notes ----------------
 n = wb.create_sheet("Read me")
