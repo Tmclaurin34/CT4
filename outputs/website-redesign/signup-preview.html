@@ -227,7 +227,7 @@ function render(){
       Growth:["Up to 1,500 regulars","Email + 1,500 texts a month","30 mailed postcards a month","Your brand, gift menu and analytics"],
       Scale:["Unlimited regulars, multiple locations","Email + 2,500 texts a month","40 mailed postcards a month","AI suggestions"]};
     h=steps()+'<h1 style="font-size:34px;line-height:1.15">Pick your plan</h1>'+
-      '<p class="lead">You have <b>'+M.regulars.toLocaleString()+' regulars</b> (customers who came back at least twice). One-time buyers are free on every plan. 30 days free, cancel anytime.</p>'+
+      '<p class="lead">You have <b>'+M.regulars.toLocaleString()+' regulars</b> (customers who came back at least twice). One-time buyers are free on every plan. 30 days free, cancel anytime.</p>'+'<p class="lead" data-mark="ct-keep-vs-new" style="margin-top:-4px">Keeping a regular costs <b>5 to 25 times less</b> than finding a new customer (research cited by Harvard Business Review).</p>'+
       '<div class="hand" aria-hidden="true">fits your business<svg viewBox="0 0 46 34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6c10 2 24 4 30 16"/><path d="M27 19l7 4 3-8"/></svg></div>'+
       '<div class="panel" style="margin-top:6px">'+["Local","Growth","Scale"].map(function(k){
         var on=k===M.plan,rec=k===M.recPlan,small=M.regulars>PLANS[k].lim;
