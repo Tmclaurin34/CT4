@@ -31,6 +31,11 @@ Result: 13 pass, 8 pass with caveats, 1 fails.
 
 19. **Website reader wording** (`site-brand-scan`): a typo or an unregistered address returns "That website address isn't allowed." The preview card already rewords it (`site-patches/website_error_wording_patch.py`); make the server say "We couldn't find that website" too, so every screen matches.
 
+20. **Typos use up website previews.** `site-brand-scan` writes the `site_scan_log` row (the count behind "5 per hour in the demo / 10 per day signed in") **before** it checks that the address exists (`hostIsPublic`, timeouts). A prospect who mistypes 3–4 times gets "You've reached the limit for website previews" for an hour. *Fix:*
+    - Run the address checks (valid address, public host, DNS answers) **before** counting.
+    - Count only scans that actually reached a website.
+    - Make the limit message friendlier: "You've tried 5 websites this hour. Try again at 3:15pm, or sign up to keep going."
+
 ## Known and acceptable for now
 - **Shopify `customers/data_request`:** support gets an email with SQL to run by hand (30-day deadline).
 - **Old unsubscribe links:** links sent before the per-business change opt the person out of every business (deliberate).
