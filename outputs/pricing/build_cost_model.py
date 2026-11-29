@@ -93,11 +93,11 @@ p["A1"].font = Font(name=F, bold=True, size=13)
 p["A2"] = "Usage numbers are assumptions for a typical business (texts assume the plan's whole included amount is used: worst case). Change them as real data comes in."
 p["A2"].font = Font(name=F, italic=True, color="646A73")
 header(p, 4, ["Line", "Unit cost key", "Local: qty", "Growth: qty", "Scale: qty", "Local: cost", "Growth: cost", "Scale: cost", "Why this number"])
-p["A5"], p["C5"], p["D5"], p["E5"] = "Plan price (live site)", 79, 199, 449
+p["A5"], p["C5"], p["D5"], p["E5"] = "Plan price", 79, 199, 349
 for col in "CDE":
     p[f"{col}5"].font, p[f"{col}5"].number_format, p[f"{col}5"].fill = BLUE, USD, KEY
 p["A5"].font = BOLD
-p["I5"] = "Live prices today ($79 / $199 / $449). A $349 Scale is on the preview only: change E5 to compare."
+p["I5"] = "Scale is $349 (owner decision 2026-11-29; was $449). The live site and Shopify plans still show $449 until they are updated after the Shopify review."
 p["A6"], p["C6"], p["D6"], p["E6"] = "Share of businesses billed through Shopify (vs. Stripe)", 0.5, 0.5, 0.5
 for col in "CDE":
     p[f"{col}6"].font, p[f"{col}6"].number_format, p[f"{col}6"].fill = BLUE, PCT, KEY
@@ -255,6 +255,7 @@ NOTES = [
     "1. Blue cells are inputs: change usage, prices or unit costs, and every total updates.",
     "2. 'Per business per month' shows cost, profit and margin per plan; 'Fixed monthly' spreads overhead over the number of paying businesses (yellow cell).",
     "3. 'Unit costs' marks each price Confirmed or Estimate. Check the estimates before final pricing.",
+    "Prices used: Local $79, Growth $199, Scale $349 (changed from $449 on 2026-11-29).",
     "Biggest swing factors",
     "- Texts: included texts plus each business's own texting registration ($10/mo plus $61 once) are the largest cost on Growth and Scale.",
     "- Postcards and extra texts are paid by the business from its wallet, so they're profit, not cost.",

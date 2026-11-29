@@ -51,6 +51,16 @@ Result: 13 pass, 8 pass with caveats, 1 fails.
     - **Feed the real numbers back into the spreadsheet** to set prices.
     - **Quick win:** move ai-proxy ("Write with AI") from Claude Haiku 4.5 to Haiku 5.5, about 90% cheaper per draft.
 
+22. **Scale price is now $349 (owner decision 2026-11-29; was $449).** The preview pages and the cost model are updated. Still at $449, all live or under review:
+    - **Stripe:**
+      - Create a new $349/mo Scale price and put its id in `STRIPE_PRICE_IDS` (index.html), `create-checkout-session` and `stripe-webhook` (plan mapping).
+      - **Until then, checkout charges $449 even where the preview shows $349.**
+    - **Shopify Partner Dashboard Scale plan:** REVIEW FREEZE, so change it only after approval.
+    - **Live site:** `index.html`, `free-pos-audit.html`, `demo/free-pos-audit-walkthrough.html`, and the price in the FAQ data.
+    - **Maya:** the `support-chat` SYSTEM prompt says $449.
+    - **Billing policy and Terms**, if they name prices.
+    - **Existing Scale subscribers, if any:** move them to $349 (it's a price cut).
+
 ## Known and acceptable for now
 - **Shopify `customers/data_request`:** support gets an email with SQL to run by hand (30-day deadline).
 - **Old unsubscribe links:** links sent before the per-business change opt the person out of every business (deliberate).
