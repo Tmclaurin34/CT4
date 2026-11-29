@@ -248,13 +248,134 @@ for name, charge, cost, note in PASS:
 pt.cell(row=r + 1, column=1, value="Gifts: priced from real Printify cost by the nightly price audit (gift_price_rules); costs are kept server-side, so they're not repeated here.").font = Font(name=F, italic=True, color="646A73")
 widths(pt, {"A": 34, "B": 12, "C": 12, "D": 20, "E": 15, "F": 10, "G": 70})
 
+# ---------------- Results & ROI ----------------
+ro = wb.create_sheet("Results & ROI")
+ro["A1"] = "What a business gets back, what it spends, and what Clicktide makes (per month; blue = editable)"
+ro["A1"].font = Font(name=F, bold=True, size=13)
+ro["A2"] = "Same math as the 'Your win-back plan is ready' card. 'Truly extra' = came back after a message minus those who'd have come back anyway. Planning numbers, not proven yet."
+ro["A2"].font = Font(name=F, italic=True, color="646A73")
+ro["A4"] = "Assumptions (all businesses)"
+ro["A4"].font = BOLD
+ASSUME = [
+    ("Share of the customer list that becomes a slipping regular each month", 0.06, PCT, "slip"),
+    ("Slipping regulars who come back after Clicktide's messages", 0.13, PCT, "rate"),
+    ("...who would have come back anyway (no messages)", 0.077, PCT, "base"),
+    ("Regulars among all slipping customers", 0.62, PCT, "regshare"),
+    ("Slipping customers who get a postcard", 0.40, PCT, "cardshare"),
+    ("Customers who come back and use the offer", 0.55, PCT, "offeruse"),
+    ("Share of won-back customers who stay a full year (12-month view)", 0.50, PCT, "stay"),
+    ("Postcard price to the business", 1.50, USD, "cardprice"),
+    ("Our profit per postcard (Paid by the business sheet)", "='Paid by the business'!E4", USD, "cardprofit"),
+    ("Average approved gift price", 12, USD, "giftprice"),
+    ("Our margin on gifts (gift_price_rules minimum)", 0.10, PCT, "giftmargin"),
+]
+A = {}
+r = 5
+for label, val, fmt, key in ASSUME:
+    ro.cell(row=r, column=1, value=label).font = BLK
+    c = ro.cell(row=r, column=2, value=val)
+    c.font = BLK if str(val).startswith("=") else BLUE
+    if str(val).startswith("="):
+        c.font = Font(name=F, color="008000")
+    c.number_format = fmt
+    A[key] = f"$B${r}"
+    r += 1
+r += 1
+ro.cell(row=r, column=1, value="Business").font = BOLD
+TYPES = [
+    ("Coffee shop", "Local", 800, 9, 10, 0.65, 0),
+    ("Hair salon", "Growth", 600, 85, 35, 0.60, 2),
+    ("Restaurant", "Growth", 1500, 45, 21, 0.65, 2),
+    ("Boutique", "Growth", 900, 70, 45, 0.45, 2),
+    ("Gym / studio", "Scale", 1200, 60, 7, 0.60, 2),
+]
+COLS = "CDEFG"
+HDR = r
+header(ro, HDR, ["", "Notes"] + [t[0] for t in TYPES])
+INPUT_ROWS = [
+    ("Plan (Local / Growth / Scale)", "", 1, None),
+    ("Customers on the list", "", 2, NUM),
+    ("Average ticket / visit ($)", "", 3, USD),
+    ("Usual days between visits", "Typical gaps: cafe 10, gym 7, restaurant 21, salon 35, retail 45", 4, NUM),
+    ("Business's profit margin on sales", "Same as the plan card's margin by business type", 5, PCT),
+    ("Approved gifts per month", "Gifts always need the owner's OK", 6, NUM),
+]
+ROW = {}
+r = HDR + 1
+for label, note, idx, fmt in INPUT_ROWS:
+    ro.cell(row=r, column=1, value=label).font = BLK
+    ro.cell(row=r, column=2, value=note).font = Font(name=F, color="646A73")
+    for j, t in enumerate(TYPES):
+        c = ro.cell(row=r, column=3 + j, value=t[idx])
+        c.font = BLUE
+        if fmt:
+            c.number_format = fmt
+    ROW[idx] = r
+    r += 1
+PLANROW_PRICE, PLANROW_COST = 5, tc  # on 'Per business per month'
+PB = "'Per business per month'"
+
+
+def plan_lookup(col, what):
+    rowref = PLANROW_PRICE if what == "price" else PLANROW_COST
+    cols = ("C", "D", "E") if what == "price" else ("F", "G", "H")
+    return (f'IF({col}{ROW[1]}="Local",{PB}!${cols[0]}${rowref},IF({col}{ROW[1]}="Growth",{PB}!${cols[1]}${rowref},'
+            f'IF({col}{ROW[1]}="Scale",{PB}!${cols[2]}${rowref},0)))')
+
+
+OUT_ROWS = [
+    ("Slipping regulars this month", lambda c: f"=ROUND({c}{ROW[2]}*{A['slip']},0)", NUM, "regs"),
+    ("All slipping customers (regulars + newer)", lambda c: f"=ROUND({c}{{regs}}/{A['regshare']},0)", NUM, "all"),
+    ("Come back after a message", lambda c: f"=MAX(1,ROUND({c}{{regs}}*{A['rate']},0))", NUM, "back"),
+    ("...truly extra (wouldn't have come back anyway)", lambda c: f"={c}{{regs}}*({A['rate']}-{A['base']})", '0.0', "extra"),
+    ("Offer size ($ off; none if ticket under $15)", lambda c: f"=IF({c}{ROW[3]}<15,0,MAX(5,ROUND({c}{ROW[3]}*0.1/5,0)*5))", USD, "credit"),
+    ("Extra profit for the business: 3-month view", lambda c: f"={c}{{extra}}*{c}{ROW[3]}*(90/{c}{ROW[4]})*{c}{ROW[5]}", USD, "p90"),
+    ("Extra profit for the business: 12-month view", lambda c: f"={c}{{extra}}*{c}{ROW[3]}*(365/{c}{ROW[4]})*{A['stay']}*{c}{ROW[5]}", USD, "p12"),
+    ("Plan price", lambda c: "=" + plan_lookup(c, "price"), USD, "price"),
+    ("Postcards sent", lambda c: f"=ROUND({c}{{all}}*{A['cardshare']},0)", NUM, "cards"),
+    ("Postcard spend", lambda c: f"={c}{{cards}}*{A['cardprice']}", USD, "cardspend"),
+    ("Offers redeemed (cost to the business)", lambda c: f"={c}{{back}}*{A['offeruse']}*{c}{{credit}}", USD, "offerspend"),
+    ("Gift spend", lambda c: f"={c}{ROW[6]}*{A['giftprice']}", USD, "giftspend"),
+    ("TOTAL the business spends", lambda c: f"={c}{{price}}+{c}{{cardspend}}+{c}{{offerspend}}+{c}{{giftspend}}", USD, "spend"),
+    ("Return: 3-month view (extra profit / spend)", lambda c: f"=IF({c}{{spend}}=0,0,{c}{{p90}}/{c}{{spend}})", '0.0"x"', "roi90"),
+    ("Return: 12-month view", lambda c: f"=IF({c}{{spend}}=0,0,{c}{{p12}}/{c}{{spend}})", '0.0"x"', "roi12"),
+    ("Clicktide revenue from this business", lambda c: f"={c}{{price}}+{c}{{cardspend}}+{c}{{giftspend}}", USD, "rev"),
+    ("Clicktide cost for this business (plan cost)", lambda c: "=" + plan_lookup(c, "cost"), USD, "ourcost"),
+    ("Clicktide PROFIT from this business", lambda c: f"={c}{{price}}-{c}{{ourcost}}+{c}{{cards}}*{A['cardprofit']}+{c}{{giftspend}}*{A['giftmargin']}", USD, "profit"),
+]
+r += 1
+OR = {}
+for label, fn, fmt, key in OUT_ROWS:
+    OR[key] = r
+    r += 1
+for label, fn, fmt, key in OUT_ROWS:
+    rr = OR[key]
+    ro.cell(row=rr, column=1, value=label).font = BOLD if key in ("spend", "profit", "p90", "p12", "roi90", "roi12") else BLK
+    for col in COLS:
+        f = fn(col)
+        for k2, v2 in OR.items():
+            f = f.replace("{" + k2 + "}", str(v2))
+        c = ro.cell(row=rr, column=COLS.index(col) + 3, value=f)
+        c.font = BOLD if key in ("spend", "profit") else BLK
+        c.number_format = fmt
+        if key in ("spend", "profit", "roi90", "roi12"):
+            c.fill = TOT
+r += 1
+ro.cell(row=r, column=1, value="How many businesses (input) x average Clicktide profit above = monthly profit").font = BOLD
+c = ro.cell(row=r, column=2, value=50)
+c.font, c.fill = BLUE, KEY
+c = ro.cell(row=r, column=3, value=f"=B{r}*AVERAGE(C{OR['profit']}:G{OR['profit']})")
+c.font, c.number_format, c.fill = BOLD, USD, TOT
+widths(ro, {"A": 62, "B": 30, "C": 15, "D": 15, "E": 15, "F": 15, "G": 15})
+
 # ---------------- Notes ----------------
 n = wb.create_sheet("Read me")
 NOTES = [
     "How to use this",
     "1. Blue cells are inputs: change usage, prices or unit costs, and every total updates.",
-    "2. 'Per business per month' shows cost, profit and margin per plan; 'Fixed monthly' spreads overhead over the number of paying businesses (yellow cell).",
-    "3. 'Unit costs' marks each price Confirmed or Estimate. Check the estimates before final pricing.",
+    "2. 'Results & ROI' shows what a business gets back, spends, and what Clicktide makes; change the business type columns (blue).",
+    "3. 'Per business per month' shows cost, profit and margin per plan; 'Fixed monthly' spreads overhead over the number of paying businesses (yellow cell).",
+    "4. 'Unit costs' marks each price Confirmed or Estimate. Check the estimates before final pricing.",
     "Prices used: Local $79, Growth $199, Scale $349 (changed from $449 on 2026-11-29).",
     "Biggest swing factors",
     "- Texts: included texts plus each business's own texting registration ($10/mo plus $61 once) are the largest cost on Growth and Scale.",
@@ -267,8 +388,9 @@ for i, t in enumerate(NOTES, 1):
     c = n.cell(row=i, column=1, value=t)
     c.font = BOLD if not t[:1] in "123-C" or t in ("How to use this",) else BLK
 n.column_dimensions["A"].width = 140
-wb.move_sheet("Read me", offset=-4)
-wb.move_sheet("Per business per month", offset=-2)
+ORDER = ["Read me", "Results & ROI", "Per business per month", "Unit costs", "Fixed monthly", "Paid by the business"]
+wb._sheets = [wb[n] for n in ORDER]
+wb.active = 0
 for ws in wb.worksheets:
     ws.sheet_view.showGridLines = False
 wb.save(OUT)
