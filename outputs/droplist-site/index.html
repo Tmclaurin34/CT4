@@ -1025,10 +1025,12 @@ var SPQ_CH=[["email","Email","Included on every plan"],["sms","Text messages","G
 var SPQ_OF=[["none","Just a thank-you","No discount"],["dollars","Money off","$5, $10, $15, $20…"],["percent","Percent off","10%, 15%, 20%, 25%…"],["item","A free item or add-on","You name it once"]];
 var SPQ_WH=[["store","In my store or shop","Each customer gets a one-time code your staff check on a phone or tablet"],["web","On my website","Use your own website's codes; you add them in 2 minutes"]];
 var SPQ_GB=[["50","$50 a month","About 3 small gifts"],["100","$100 a month","About 6 small gifts"],["250","$250 a month","About 15 small gifts"],["500","$500 a month","About 30 small gifts"],["later","I'll set it later","No gifts go out until you set a budget"]];
-var SPQ_FQ=[["weekly","Every week"],["weeks","Every few weeks"],["months","Every month or two"],["year","A few times a year"]];
+var SPQ_FQ=[["auto","Let Clicktide learn each customer's rhythm (recommended)"],["weekly","Every week"],["weeks","Every few weeks"],["months","Every month or two"],["year","A few times a year"]];
 var SPQ_TN=[["casual","Friendly and casual","“Hey Maria, we miss you!”"],["pro","Warm and professional","“Hi Maria, we would be glad to see you again.”"]];
 function spqEsc(v){return (typeof giftEsc==="function")?giftEsc(v):String(v||"").replace(/[&<>"']/g,"");}
-function spqDefaultFreq(){try{var t=(typeof bizLock!=="undefined"&&bizLock&&bizLock.business_type)||(typeof obB!=="undefined"&&obB)||"";var b=(typeof getBizById==="function")?getBizById(t):null;var dy=(b&&b.dy)||60;return dy<=21?"weekly":dy<=45?"weeks":dy<=100?"months":"year";}catch(e){return "weeks";}}
+/*ct-plan-rhythm*/function spqDefaultFreq(){return "auto";}
+function spqAuto(){return !SPQ.freq||SPQ.freq==="auto";}
+function spqGuessFreq(){try{var t=(typeof bizLock!=="undefined"&&bizLock&&bizLock.business_type)||(typeof obB!=="undefined"&&obB)||"";var b=(typeof getBizById==="function")?getBizById(t):null;var dy=(b&&b.dy)||60;return dy<=21?"weekly":dy<=45?"weeks":dy<=100?"months":"year";}catch(e){return "weeks";}}
 function spqBizId(){try{return (typeof obB!=="undefined"&&obB)||(typeof bizLock!=="undefined"&&bizLock&&bizLock.business_type)||"";}catch(e){return "";}}
 function spqCat(){try{var id=spqBizId();for(var i=0;i<CATS.length;i++){if(CATS[i].biz.some(function(b){return b.id===id;}))return CATS[i].id;}if(typeof obCat!=="undefined"&&obCat)return obCat;}catch(e){}return "other";}
 // instore = customers redeem in person; web = online only; mixed = could be either (ask).
@@ -1051,7 +1053,7 @@ function spqWords(){
   return {who:"customers",often:"How often do your regulars usually shop with you?",item:"e.g. tote bag, gift wrap, free treat"};
 }
 function spqHas(k,v){return (SPQ[k]||[]).indexOf(v)>-1;}
-function spqDays(){return SPQ_FREQ[SPQ.freq]||SPQ_FREQ.weeks;}
+function spqDays(){return SPQ_FREQ[spqAuto()?spqGuessFreq():SPQ.freq]||SPQ_FREQ.weeks;}
 function spqQs(){
   var W=spqWords(),K=spqKind(),goals=SPQ_GOALS;
   if(spqCat()==="food"){goals=SPQ_GOALS.filter(function(g){return g[0]!=="bigspend";});SPQ.goals=(SPQ.goals||[]).filter(function(g){return g!=="bigspend";});if(!SPQ.goals.length)SPQ.goals=["winback"];}
@@ -1101,7 +1103,8 @@ function spqMini(k,vals,fmt){return '<div style="display:flex;gap:6px;flex-wrap:
 function spqLabel(list,v){var f=list.find(function(x){return x[0]===v;});return f?f[1]:"";}
 function spqSummaryList(){
   var out=[],d=spqDays(),off=spqOfferText(),post=spqHas("channels","postcard"),gift=spqHas("channels","gift");
-  if(spqHas("goals","winback"))out.push("Win-back: day "+d[0]+" message"+(off?" with your offer":"")+", day "+d[1]+" "+(post?"postcard":"second message")+(gift?", day "+d[2]+" small gift":""));
+  if(spqHas("goals","winback")&&spqAuto())out.push("Win-back: a message when someone is late by their own rhythm"+(off?" with your offer":"")+", then a "+(post?"postcard":"second message")+(gift?", then a small gift":""));
+  else if(spqHas("goals","winback"))out.push("Win-back: day "+d[0]+" message"+(off?" with your offer":"")+", day "+d[1]+" "+(post?"postcard":"second message")+(gift?", day "+d[2]+" small gift":""));
   if(spqHas("goals","welcome"))out.push("Welcome journey: day 2 thank-you, day 12 nudge"+(off?" with your offer":"")+", day 30 we saved your seat");
   if(spqHas("goals","milestones"))out.push("Milestones: 5th-visit thank-you"+(gift?", 1-year anniversary gift":", 1-year anniversary note"));
   if(spqHas("goals","bigspend"))out.push("Big spenders: instant thank-you "+(gift?"gift":"message")+" after a $500+ order");
@@ -1155,7 +1158,7 @@ function spqChanWords(){var c=[];if(spqHas("channels","email"))c.push("email");i
 function spqCalcSteps(){
   var W=spqWords(),d=spqDays(),off=spqOfferText(),n=spqSteps().length,out=[];
   out.push("Reading your business: "+spqBizLabel());
-  if(spqHas("goals","winback"))out.push("Matching your "+W.who+"' rhythm ("+spqLabel(SPQ_FQ,SPQ.freq).toLowerCase()+") → first check-in at day "+d[0]);
+  if(spqHas("goals","winback"))out.push(spqAuto()?"Learning each of your "+W.who+"' own rhythm → they hear from you only when they're late for them":"Matching your "+W.who+"' rhythm ("+spqLabel(SPQ_FQ,SPQ.freq).toLowerCase()+") → first check-in at day "+d[0]);
   out.push("Choosing how to reach them: "+spqChanWords());
   if(spqHas("channels","gift"))out.push(SPQ.giftBudget&&SPQ.giftBudget!=="later"?"Planning your $"+SPQ.giftBudget+"/month gift budget around your best "+W.who+"":"Gifts wait until you set a monthly budget");
   out.push(off?"Setting your offer: "+off:"No discount — a sincere thank-you");
@@ -1184,6 +1187,9 @@ function spqRunCalc(){
 }
 function spqWhen(t){
   var web=spqKind()==="web",m;
+  if(/^Win-back: drifting/.test(t))return "When they're late, by their own rhythm";
+  if(/^Win-back: at risk, well past/.test(t))return "When they're well past their own rhythm";
+  if(/^Win-back: at risk, still away/.test(t))return "A week later, if they're still away";
   if((m=/^(\d+)-day inactive/.exec(t)))return "Day "+m[1]+" without "+(web?"an order":"a visit");
   if(/day 2\)/.test(t))return "Day 2 after their first "+(web?"order":"visit");
   if(/day 12\)/.test(t))return "Day 12, if they haven't come back";
@@ -1207,13 +1213,13 @@ function spqResultsHtml(){
   var W=spqWords(),steps=spqSteps(),name=spqBizName(),off=spqOfferText(),sms=spqHas("channels","sms"),post=spqHas("channels","postcard"),gift=spqHas("channels","gift");
   var first=["winback","welcome","milestones","bigspend","vip"].filter(function(g){return spqHas("goals",g);})[0]||"winback";
   var head={winback:"Bring back "+W.who+" who drift away",welcome:"Turn first-timers into regulars",milestones:"Celebrate your regulars",bigspend:"Thank your big spenders",vip:"Recognize your VIPs"}[first];
-  var sub=spqBizLabel();if(spqHas("goals","winback"))sub+=" · "+W.who+" "+(/book/.test(W.often)?"book ":/reorder/.test(W.often)?"reorder ":/renew/.test(W.often)?"buy ":"come in ")+spqLabel(SPQ_FQ,SPQ.freq).toLowerCase();
+  var sub=spqBizLabel();if(spqHas("goals","winback")&&spqAuto())sub+=" · timed to each customer's own rhythm";else if(spqHas("goals","winback"))sub+=" · "+W.who+" "+(/book/.test(W.often)?"book ":/reorder/.test(W.often)?"reorder ":/renew/.test(W.often)?"buy ":"come in ")+spqLabel(SPQ_FQ,SPQ.freq).toLowerCase();
   var card=function(t,inner){return '<div style="border:1px solid #E7E8EB;border-radius:16px;padding:14px 16px;background:#FFFFFF;margin-bottom:10px"><div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8A9099;margin-bottom:8px">'+t+'</div>'+inner+'</div>';};
   var h='<div style="font-size:12.5px;font-weight:700;color:#16A34A;margin-bottom:4px">&#10003; Your plan is ready</div>'
     +'<div style="font:800 21px/1.25 Nunito,sans-serif;color:#0F1115">'+spqEsc(head)+'</div>'
     +'<div style="font-size:13px;color:#646A73;margin:3px 0 14px">'+spqEsc(name)+' · '+spqEsc(sub)+'</div>';
   if(spqHas("goals","winback")){var d=spqDays();
-    h+=card("When Clicktide steps in",'<div style="font-size:13.5px;color:#3B3F46;line-height:1.6">Your '+W.who+' '+(/book/.test(W.often)?'book':/reorder/.test(W.often)?'reorder':'come in')+' <b style="color:#0F1115">'+spqLabel(SPQ_FQ,SPQ.freq).toLowerCase()+'</b>, so someone who\'s been away <b style="color:#0F1115">'+d[0]+' days</b> gets the first check-in. Clicktide also learns each person\'s own rhythm, so regulars who are on schedule never get a "we miss you."</div>');}
+    h+=card("When Clicktide steps in",spqAuto()?'<div style="font-size:13.5px;color:#3B3F46;line-height:1.6">Clicktide learns <b style="color:#0F1115">each customer\'s own rhythm</b> from their visits. Someone who usually comes every 2 weeks hears from you after about 3 weeks away; someone who comes every 2 months, after about 3 months. Regulars who are on schedule never get a "we miss you."</div>':'<div style="font-size:13.5px;color:#3B3F46;line-height:1.6">Your '+W.who+' '+(/book/.test(W.often)?'book':/reorder/.test(W.often)?'reorder':'come in')+' <b style="color:#0F1115">'+spqLabel(SPQ_FQ,SPQ.freq).toLowerCase()+'</b>, so someone who\'s been away <b style="color:#0F1115">'+d[0]+' days</b> gets the first check-in. Clicktide also learns each person\'s own rhythm, so regulars who are on schedule never get a "we miss you."</div>');}
   var groups=[],gi={};steps.forEach(function(c){var g=spqGroupOf(c);if(!(g in gi)){gi[g]=groups.length;groups.push({t:g,r:[]});}groups[gi[g]].r.push(c);});
   var tl=groups.map(function(g){return '<div style="font-size:13.5px;font-weight:700;color:#0F1115;margin:6px 0 6px">'+spqEsc(g.t)+'</div>'+g.r.map(function(c,i){var hw=spqHow(c);return '<div style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:'+(i?'1px solid #EEF0F2':'0')+'"><span style="flex-shrink:0;width:8px;height:8px;border-radius:50%;background:#0F1115;margin-top:6px"></span><div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:600;color:#0F1115">'+spqEsc(spqWhen(c.trigger))+'</div><div style="font-size:12.5px;color:#646A73">'+spqEsc(hw[0])+'</div></div><div style="font-size:12px;font-weight:600;color:'+(hw[1]==="Included"?"#16A34A":"#3B3F46")+';text-align:right;flex-shrink:0;max-width:120px">'+spqEsc(hw[1])+'</div></div>';}).join("");}).join("");
   h+=card("Your timeline · "+steps.length+" touch"+(steps.length===1?"":"es"),tl+((spqHas("goals","winback")||spqHas("goals","welcome")||gift)?'<div style="font-size:12px;color:#646A73;margin-top:6px">'+[(spqHas("goals","winback")||spqHas("goals","welcome"))?(spqHas("goals","winback")&&spqHas("goals","welcome")?"Win-back and welcome touches stop":spqHas("goals","winback")?"Win-back touches stop":"Welcome touches stop")+" as soon as someone comes back":"",gift?"every gift waits for your OK":""].filter(Boolean).join(", and ").replace(/^./,function(x){return x.toUpperCase();})+'.</div>':''));
@@ -1308,10 +1314,10 @@ function spqSteps(){
   function msg(o){if(code&&o.offerable){o.campaign_type="digital_gift";o.gift_name="One-time offer code";o.reward_offer=offer.charAt(0).toUpperCase()+offer.slice(1);o.reward_unique=true;o.reward_where=where;o.reward_credit=credit;o.reward_min_spend=Number(SPQ.minSpend)||0;o.reward_valid_days=Number(SPQ.validDays)||30;}delete o.offerable;delete o._k;delete o._ks;return st(o);}
   var out=[];
   if(spqHas("goals","winback")){var d=spqDays();
-    out.push(msg({name:"Playbook: Day-"+d[0]+" friendly message",trigger:d[0]+"-day inactive",campaign_type:"message_only",delivery_channel:ch,message:M.m1,sms_message:M.s1,cooldown_days:90,offerable:true,_k:"m1",_ks:"s1"}));
-    if(post)out.push(st({name:"Playbook: Day-"+d[1]+" postcard",trigger:d[1]+"-day inactive",gift_name:"Mailed Postcard",gift_cost:1.5,campaign_type:"postcard",postcard_design:"bold",delivery_channel:"email",message:M.pc,cooldown_days:90}));
-    else out.push(st({name:"Playbook: Day-"+d[1]+" second message",trigger:d[1]+"-day inactive",campaign_type:"message_only",delivery_channel:ch,message:M.m2,sms_message:M.s2,cooldown_days:90}));
-    if(gift)out.push(st({name:"Playbook: Day-"+d[2]+" thank-you gift",trigger:d[2]+"-day inactive",gift_name:"Branded Thank-You Gift",campaign_type:"physical_gift",delivery_channel:"email",message:M.gift,cooldown_days:180}));
+    out.push(msg({name:spqAuto()?"Playbook: Rhythm friendly message":"Playbook: Day-"+d[0]+" friendly message",trigger:spqAuto()?"Win-back: drifting from their usual rhythm":d[0]+"-day inactive",campaign_type:"message_only",delivery_channel:ch,message:M.m1,sms_message:M.s1,cooldown_days:90,offerable:true,_k:"m1",_ks:"s1"}));
+    if(post)out.push(st({name:spqAuto()?"Playbook: Rhythm postcard":"Playbook: Day-"+d[1]+" postcard",trigger:spqAuto()?"Win-back: at risk, well past their usual rhythm":d[1]+"-day inactive",gift_name:"Mailed Postcard",gift_cost:1.5,campaign_type:"postcard",postcard_design:"bold",delivery_channel:"email",message:M.pc,cooldown_days:90}));
+    else out.push(st({name:spqAuto()?"Playbook: Rhythm second message":"Playbook: Day-"+d[1]+" second message",trigger:spqAuto()?"Win-back: at risk, well past their usual rhythm":d[1]+"-day inactive",campaign_type:"message_only",delivery_channel:ch,message:M.m2,sms_message:M.s2,cooldown_days:90}));
+    if(gift)out.push(st({name:spqAuto()?"Playbook: Rhythm thank-you gift":"Playbook: Day-"+d[2]+" thank-you gift",trigger:spqAuto()?"Win-back: at risk, still away after the postcard":d[2]+"-day inactive",gift_name:"Branded Thank-You Gift",campaign_type:"physical_gift",delivery_channel:"email",message:M.gift,cooldown_days:180}));
   }
   if(spqHas("goals","welcome")){
     out.push(st({name:"Welcome Journey: Day 2 thank-you",trigger:"Welcome new customer (day 2)",campaign_type:"message_only",delivery_channel:ch,message:M.w1,sms_message:M.ws1,cooldown_days:365}));
@@ -8598,10 +8604,10 @@ function ctPlanReadyCard(){
     +'<div style="font:800 22px/1.2 Nunito,sans-serif;color:#0F1115">Your win-back plan is ready</div>'
     +'<div style="font-size:14px;color:#3B3F46;line-height:1.6;margin:6px 0 14px">We looked at your customers and found <b>'+M.D+' slipping away</b>'
     +(M.W?', <b>'+M.W+'</b> of them regulars worth winning back. They used to spend about <b>'+f(M.yr)+' a year</b> with you.':'.')+'</div>'
-    +'<div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8A9099;margin-bottom:4px">What Clicktide will do</div>'
-    +row("After "+dd[0]+" days away","A friendly email"+(M.credit?" with your offer":""))
-    +row("After "+dd[1]+" days away","A postcard in your brand colors")
-    +row("After "+dd[2]+" days away","A branded gift, only if you approve it")
+    +'<div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8A9099;margin-bottom:4px">What Clicktide will do</div>'+'<div style="font-size:12.5px;color:#646A73;margin:-2px 0 6px">Timed to each customer: someone who comes every 2 weeks is late after about 3; a once-a-quarter customer, after about 4 months.</div>'
+    +row("Late, by their own rhythm","A friendly email"+(M.credit?" with your offer":""))
+    +row("Well past their rhythm","A postcard in your brand colors")
+    +row("A week later, still away","A branded gift, only if you approve it")
     +row("Offer",offer)
     +row("Stops","The moment they come back")
     +'<div style="background:rgba(34,197,94,.10);border-radius:12px;padding:12px 14px;margin:14px 0 10px"><div style="font-size:12px;color:#1E874F">Expected from this first round</div>'
