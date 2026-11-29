@@ -53,7 +53,7 @@ Everything it does goes to `autopilot_log` in plain words. Owners read their own
 
 ## Preview
 
-https://4c50c285.clicktide-app.pages.dev/?demo=1
+https://0eb1a3d9.clicktide-app.pages.dev/?demo=1
 
-- The Overview shows "What autopilot did" under "Your plan is running": one short line per entry (for example "Paused gift step: cost $180, brought $0"), with the full sentence on tap. The sample history matches the demo's own 30-day numbers ($612, 3 back).
+- There is no separate box and no "autopilot" wording on the dashboard (owner: "it's so much on the screen"). The green "Your plan is running" strip's second line shows the latest result, for example "Since Oct 29: 3 came back · +$612 · cost $6 · See history". "See history" opens one short line per entry, with the full sentence on tap. A step paused since the last result shows once as one amber line. The sample numbers match the demo's own 30-day numbers ($612, 3 back).
 - To see the red banner in the demo, run `CTAP.d.state.needs_attention="sync_failing";ctApPaint()` in the browser console.

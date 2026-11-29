@@ -8836,7 +8836,7 @@ function spPlanCard(c){
   if(!mine.length||window._spShowQuiz)return spQuestion();
   var parts=[];if(spHas(c,"Plan: Members"))parts.push("members");if(spHas(c,"Playbook:"))parts.push("win-back");if(spHas(c,"Welcome Journey:"))parts.push("welcome journey");if(mine.some(function(x){return /5th visit|anniversary/i.test(x.name);}))parts.push("milestones");if(mine.some(function(x){return /big-order/i.test(x.name);}))parts.push("big-spender thank-yous");if(mine.some(function(x){return /VIP/i.test(x.name);}))parts.push("VIP appreciation");
   return '<div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:16px 18px;border-radius:18px;background:#E8F7EE;margin-bottom:16px">'
-    +'<div style="min-width:240px;flex:1"><div style="font:800 17px/1.2 Nunito,sans-serif;color:#14532D">Your plan is running: '+parts.join(", ")+'</div><div style="font-size:13px;color:#1F5136;margin-top:4px">Clicktide handles it from here. Win-back stops on its own for anyone who comes back, and every gift waits for your OK.</div></div>'
+    +'<div style="min-width:240px;flex:1"><div style="font:800 17px/1.2 Nunito,sans-serif;color:#14532D">Your plan is running: '+parts.join(", ")+'</div><div id="ctApLine" style="font-size:13px;color:#1F5136;margin-top:4px">'+ctApLineInner()+'</div></div>'
     +'<button class="btn btn-ghost" style="font-size:13px" onclick="window._spShowQuiz=true;SPQ.step=0;dLoad()">Add more (optional)</button></div>'+ctApBox()
     +(mine.some(function(x){var w=x.reward_where||'store';return x.reward_unique&&(((w!=='web')&&!(bizLock&&bizLock.offers_store_verified_at))||((w!=='store')&&!(bizLock&&bizLock.offers_web_verified_at)));})?'<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;border-radius:18px;background:#FFF1E6;margin:-6px 0 16px"><div style="font-size:13.5px;color:#7A3E0C"><b>Your offers are waiting for a 2-minute test</b> so every code is sure to work at your shop.</div><button class="btn btn-gold" style="font-size:13px" onclick="dGo(\'offers\')">Set up offers</button></div>':'');
 }
@@ -8866,7 +8866,7 @@ async function ctApLoad(){
  }catch(e){CTAP.err=String(e&&e.message||e);}
  CTAP.loading=false;ctApPaint();
 }
-function ctApPaint(){var a=document.getElementById("ctApBox");if(a)a.innerHTML=ctApInner();var b=document.getElementById("ctApAttn");if(b)b.innerHTML=ctApAttnInner();}
+function ctApPaint(){var a=document.getElementById("ctApBox");if(a){a.innerHTML=ctApInner();a.hidden=!CTAP.open;}var l=document.getElementById("ctApLine");if(l)l.innerHTML=ctApLineInner();var b=document.getElementById("ctApAttn");if(b)b.innerHTML=ctApAttnInner();}
 function ctApShowTest(){return /[?&]planpreview=1/.test(location.search);}
 function ctApRows(){var d=CTAP.d;if(!d||!Array.isArray(d.log))return [];return d.log.filter(function(x){return x&&x.message&&(!x.test||ctApShowTest());});}
 function ctApDot(k){return k==="needs_attention"?"#D03B3B":(k==="step_paused"||k==="reminder"||k==="paused_by_owner")?"#E0A100":"#0CA30C";}
@@ -8896,15 +8896,20 @@ function ctApLi(x){
   +'<div style="font-size:12.5px;color:#0F1115;line-height:1.45;padding:0 0 10px 19px">'+ctApE(x.message)+'</div></details>';
 }
 function ctApInner(){
- var rows=ctApRows();if(!rows.length)return "";
- if(!document.getElementById("ctApCss")){var st=document.createElement("style");st.id="ctApCss";st.textContent=".ctap-li>summary::-webkit-details-marker{display:none}";document.head.appendChild(st);}
- var rest=rows.slice(3);
- return '<div style="padding:14px 18px 8px;border-radius:18px;background:#F6F7F9;margin:-6px 0 16px">'
-  +'<div style="font:800 15px/1.2 Nunito,sans-serif;color:#0F1115;margin-bottom:6px">What autopilot did</div>'
-  +rows.slice(0,3).map(ctApLi).join("")
-  +(rest.length?'<details style="margin-top:2px"><summary style="cursor:pointer;font-size:12.5px;color:#0F1115;padding:6px 0">Show '+rest.length+' more</summary>'+rest.map(ctApLi).join("")+'</details>':'')
-  +'</div>';
+ var rows=ctApRows().slice(0,8);if(!rows.length)return "";
+ if(!document.getElementById("ctApCss")){var st=document.createElement("style");st.id="ctApCss";st.textContent=".ctap-li>summary::-webkit-details-marker{display:none}.ctap-li:first-child{border-top:0!important}";document.head.appendChild(st);}
+ return '<div style="padding:4px 18px;border-radius:18px;background:#F6F7F9;margin:-6px 0 16px">'+rows.map(ctApLi).join("")+'</div>';
 }
+function ctApLatest(k){var r=ctApRows();for(var i=0;i<r.length;i++)if(r[i].kind===k)return r[i];return null;}
+// The strip's second line: the latest result (or the original sentence before there is one) + See history.
+function ctApLineInner(){
+ var rows=ctApRows(),rv=ctApLatest("review"),ps=ctApLatest("step_paused");
+ var main=rv?ctApE(ctApShort(rv)):"Clicktide handles it from here. Win-back stops on its own for anyone who comes back, and every gift waits for your OK.";
+ var link=rows.length?' · <a href="#" onclick="ctApToggle();return false" style="color:#14532D;font-weight:700;white-space:nowrap">'+(CTAP.open?"Hide history":"See history")+'</a>':'';
+ var amber=(ps&&(!rv||new Date(ps.at)>new Date(rv.at)))?'<div style="display:flex;align-items:center;gap:7px;margin-top:6px;color:#0F1115"><span style="width:8px;height:8px;border-radius:50%;background:#E0A100;flex-shrink:0"></span>'+ctApE(ctApShort(ps))+'</div>':'';
+ return main+link+amber;
+}
+function ctApToggle(){CTAP.open=!CTAP.open;ctApPaint();}
 function ctApAttnInner(){
  var s=CTAP.d&&CTAP.d.state;if(!s||!s.needs_attention)return "";
  var m={not_connected:"Your sales system is disconnected, so new visits aren't coming in.",
@@ -8914,7 +8919,7 @@ function ctApAttnInner(){
   +'<div style="flex:1;min-width:220px;font-size:13.5px;color:#0F1115;line-height:1.45"><b style="color:#B42318">Needs your attention:</b> '+m+' Reconnect it so customers who already came back don\'t get win-back messages.</div>'
   +'<button class="btn btn-gold" style="font-size:13px" onclick="dGo(\'settings\')">Reconnect</button></div>';
 }
-function ctApBox(){setTimeout(ctApLoad,0);return '<div id="ctApBox">'+ctApInner()+'</div>';}
+function ctApBox(){setTimeout(ctApLoad,0);return '<div id="ctApBox"'+(CTAP.open?'':' hidden')+'>'+ctApInner()+'</div>';}
 function ctApAttn(){setTimeout(ctApLoad,0);return '<div id="ctApAttn">'+ctApAttnInner()+'</div>';}
 // The demo dashboard can paint before this script loads; repaint Overview once so the plan card shows on first load.
 if(!window.__spOvRepaint){window.__spOvRepaint=1;try{if(typeof scr!=="undefined"&&scr==="dash"&&typeof dpg!=="undefined"&&dpg==="overview"&&typeof dLoad==="function")dLoad();}catch(e){}}

@@ -2,11 +2,14 @@
 """Win-back autopilot on the dashboard (PREVIEW, 2026-11-29). Needs the plan card patches (spPlanCard).
 Owner: "build autopilot" (connect once, tap Start, it runs itself).
 
-Reads clicktide_autopilot_status() (owner-only, MFA-aware) and shows:
-1. Under "Your plan is running": "What autopilot did": the last 3 things it did in plain words
-   (paused a losing postcard step, monthly results, connection fixed...), with a dot: green = done,
-   amber = changed to protect money / waiting on you, red = needs you. Older ones behind "Show N more".
-2. On the Overview, a red "Needs your attention" banner when the business's sales system is
+Reads clicktide_autopilot_status() (owner-only, MFA-aware). Owner: "it's so much on the screen", so it is
+folded into the existing green "Your plan is running" strip, no separate box and no "autopilot" wording:
+1. The strip's second line becomes the latest result ("Since Oct 29: 3 came back · +$612 · cost $6")
+   plus "See history". Before any result it keeps the original sentence. A step paused since the last
+   result shows once as one amber line.
+2. "See history" opens one short line per entry (full sentence on tap), dots: green = done,
+   amber = changed to protect money / waiting on you, red = needs you.
+3. On the Overview, a red "Needs your attention" banner when the business's sales system is
    disconnected, failing or silent for a day, with a Reconnect button (opens Settings).
 Test-mode entries (the hourly job before it goes live) are hidden unless ?planpreview=1.
 Demo: sample history; add &apattn=1 to see the red banner.
@@ -29,7 +32,9 @@ def rep(old, new):
     s = s.replace(old, new)
 
 
-# 1) Under the running strip.
+# 1) Inside the running strip: the result line, and the (hidden) history under it.
+rep("""<div style="font-size:13px;color:#1F5136;margin-top:4px">Clicktide handles it from here. Win-back stops on its own for anyone who comes back, and every gift waits for your OK.</div>""",
+    """<div id="ctApLine" style="font-size:13px;color:#1F5136;margin-top:4px">'+ctApLineInner()+'</div>""")
 rep("""+'<button class="btn btn-ghost" style="font-size:13px" onclick="window._spShowQuiz=true;SPQ.step=0;dLoad()">Add more (optional)</button></div>'""",
     """+'<button class="btn btn-ghost" style="font-size:13px" onclick="window._spShowQuiz=true;SPQ.step=0;dLoad()">Add more (optional)</button></div>'+ctApBox()""")
 
@@ -61,7 +66,7 @@ async function ctApLoad(){
  }catch(e){CTAP.err=String(e&&e.message||e);}
  CTAP.loading=false;ctApPaint();
 }
-function ctApPaint(){var a=document.getElementById("ctApBox");if(a)a.innerHTML=ctApInner();var b=document.getElementById("ctApAttn");if(b)b.innerHTML=ctApAttnInner();}
+function ctApPaint(){var a=document.getElementById("ctApBox");if(a){a.innerHTML=ctApInner();a.hidden=!CTAP.open;}var l=document.getElementById("ctApLine");if(l)l.innerHTML=ctApLineInner();var b=document.getElementById("ctApAttn");if(b)b.innerHTML=ctApAttnInner();}
 function ctApShowTest(){return /[?&]planpreview=1/.test(location.search);}
 function ctApRows(){var d=CTAP.d;if(!d||!Array.isArray(d.log))return [];return d.log.filter(function(x){return x&&x.message&&(!x.test||ctApShowTest());});}
 function ctApDot(k){return k==="needs_attention"?"#D03B3B":(k==="step_paused"||k==="reminder"||k==="paused_by_owner")?"#E0A100":"#0CA30C";}
@@ -91,15 +96,20 @@ function ctApLi(x){
   +'<div style="font-size:12.5px;color:#0F1115;line-height:1.45;padding:0 0 10px 19px">'+ctApE(x.message)+'</div></details>';
 }
 function ctApInner(){
- var rows=ctApRows();if(!rows.length)return "";
- if(!document.getElementById("ctApCss")){var st=document.createElement("style");st.id="ctApCss";st.textContent=".ctap-li>summary::-webkit-details-marker{display:none}";document.head.appendChild(st);}
- var rest=rows.slice(3);
- return '<div style="padding:14px 18px 8px;border-radius:18px;background:#F6F7F9;margin:-6px 0 16px">'
-  +'<div style="font:800 15px/1.2 Nunito,sans-serif;color:#0F1115;margin-bottom:6px">What autopilot did</div>'
-  +rows.slice(0,3).map(ctApLi).join("")
-  +(rest.length?'<details style="margin-top:2px"><summary style="cursor:pointer;font-size:12.5px;color:#0F1115;padding:6px 0">Show '+rest.length+' more</summary>'+rest.map(ctApLi).join("")+'</details>':'')
-  +'</div>';
+ var rows=ctApRows().slice(0,8);if(!rows.length)return "";
+ if(!document.getElementById("ctApCss")){var st=document.createElement("style");st.id="ctApCss";st.textContent=".ctap-li>summary::-webkit-details-marker{display:none}.ctap-li:first-child{border-top:0!important}";document.head.appendChild(st);}
+ return '<div style="padding:4px 18px;border-radius:18px;background:#F6F7F9;margin:-6px 0 16px">'+rows.map(ctApLi).join("")+'</div>';
 }
+function ctApLatest(k){var r=ctApRows();for(var i=0;i<r.length;i++)if(r[i].kind===k)return r[i];return null;}
+// The strip's second line: the latest result (or the original sentence before there is one) + See history.
+function ctApLineInner(){
+ var rows=ctApRows(),rv=ctApLatest("review"),ps=ctApLatest("step_paused");
+ var main=rv?ctApE(ctApShort(rv)):"Clicktide handles it from here. Win-back stops on its own for anyone who comes back, and every gift waits for your OK.";
+ var link=rows.length?' · <a href="#" onclick="ctApToggle();return false" style="color:#14532D;font-weight:700;white-space:nowrap">'+(CTAP.open?"Hide history":"See history")+'</a>':'';
+ var amber=(ps&&(!rv||new Date(ps.at)>new Date(rv.at)))?'<div style="display:flex;align-items:center;gap:7px;margin-top:6px;color:#0F1115"><span style="width:8px;height:8px;border-radius:50%;background:#E0A100;flex-shrink:0"></span>'+ctApE(ctApShort(ps))+'</div>':'';
+ return main+link+amber;
+}
+function ctApToggle(){CTAP.open=!CTAP.open;ctApPaint();}
 function ctApAttnInner(){
  var s=CTAP.d&&CTAP.d.state;if(!s||!s.needs_attention)return "";
  var m={not_connected:"Your sales system is disconnected, so new visits aren't coming in.",
@@ -109,7 +119,7 @@ function ctApAttnInner(){
   +'<div style="flex:1;min-width:220px;font-size:13.5px;color:#0F1115;line-height:1.45"><b style="color:#B42318">Needs your attention:</b> '+m+' Reconnect it so customers who already came back don\'t get win-back messages.</div>'
   +'<button class="btn btn-gold" style="font-size:13px" onclick="dGo(\'settings\')">Reconnect</button></div>';
 }
-function ctApBox(){setTimeout(ctApLoad,0);return '<div id="ctApBox">'+ctApInner()+'</div>';}
+function ctApBox(){setTimeout(ctApLoad,0);return '<div id="ctApBox"'+(CTAP.open?'':' hidden')+'>'+ctApInner()+'</div>';}
 function ctApAttn(){setTimeout(ctApLoad,0);return '<div id="ctApAttn">'+ctApAttnInner()+'</div>';}""")
 
 open(path, "w", encoding="utf-8").write(s)
