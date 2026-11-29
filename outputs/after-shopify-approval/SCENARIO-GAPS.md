@@ -65,6 +65,9 @@ Result: 13 pass, 8 pass with caveats, 1 fails.
     - Runbook: `outputs/winback-autopilot/RUNBOOK.md`.
     - Steps: a few days in test mode, then the hourly cron at :45, reminder and "needs attention" emails, publish `site-patches/autopilot_strip_patch.py`, update Maya.
 
+24. **Postcard or self-mailer, designed at sign-up** (owner, 2026-11-29). The self-mailer is $2.50 and the postcard stays $1.50. It's on the preview only.
+    - Launch steps are in `outputs/after-shopify-approval/SELF-MAILER-RUNBOOK.md`: store the choice on the account, Postalytics self-mailer printing, the $2.50 wallet charge, the photo postcard in print, copying website logos into storage, Instagram right after sign-up, and the wording.
+
 ## Known and acceptable for now
 - **Shopify `customers/data_request`:** support gets an email with SQL to run by hand (30-day deadline).
 - **Old unsubscribe links:** links sent before the per-business change opt the person out of every business (deliberate).
