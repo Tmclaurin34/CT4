@@ -29,7 +29,7 @@ N_BIZ = fx["B14"].value
 FIXED_SHARE = FIXED_TOTAL / N_BIZ
 
 GROUP = {"email": "Emails", "sms": "Included texts", "phone_no": "Texting number + registration",
-         "tendlc_mo": "Texting number + registration", "maya": "AI (Maya, suggestions, writing)",
+         "tendlc_mo": "Texting number + registration", "tendlc_spread": "Texting number + registration", "sms_in": "Included texts", "maya": "AI (Maya, suggestions, writing)",
          "ai_suggest": "AI (Maya, suggestions, writing)", "ai_write": "AI (Maya, suggestions, writing)",
          "scan": "Website, Instagram, photos", "ig": "Website, Instagram, photos", "enhance": "Website, Instagram, photos",
          "addr": "Website, Instagram, photos"}
