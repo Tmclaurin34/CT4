@@ -28,4 +28,6 @@
 9_other_user_log_rows = 0
 9_other_user_state = none
 9_owner_log_rows = 15
+9_owner_paused_detail = {'cost': 30.0, 'sent': 20, 'step': 'postcard', 'profit': 0.0, 'came_back': 1}
+9_owner_sees_sync_error = 0
 9_owner_status = running

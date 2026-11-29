@@ -8849,13 +8849,13 @@ function ctApDemo(){
  var md=function(n){return new Date(now-n*864e5).toLocaleDateString(undefined,{month:"short",day:"numeric"});};
  // Matches the demo's own 30-day win-back numbers (9 customers reached, 3 back, $612).
  return {state:{status:"running",started_at:d(75),needs_attention:attn?"sync_failing":null},log:[
-  {at:d(0.3),kind:"review",message:"Since "+md(31)+": 22 messages, 4 postcards and 0 gifts went out. 3 of those customers came back and spent about $612. Postcards and gifts cost $6.00."},
-  {at:d(20),kind:"fixed",message:"Your sales system is connected again."},
-  {at:d(21),kind:"needs_attention",message:"We can't read new sales from your sales system right now. Reconnect it in Settings."},
-  {at:d(31),kind:"review",message:"Since "+md(75)+": 41 messages, 9 postcards and 15 gifts went out. 5 of those customers came back and spent about $940. Postcards and gifts cost $193.50."},
-  {at:d(33),kind:"step_paused",message:"Paused the mailed gift step to protect your money: 15 customers got it, 1 came back. It cost $180 and brought about $0 in extra profit. Messages keep going. You can turn it back on any time."},
+  {at:d(0.3),kind:"review",detail:{came_back:3,revenue:612,spent:6,from:d(31)},message:"Since "+md(31)+": 22 messages, 4 postcards and 0 gifts went out. 3 of those customers came back and spent about $612. Postcards and gifts cost $6.00."},
+  {at:d(20),kind:"fixed",detail:{was:"sync_failing"},message:"Your sales system is connected again."},
+  {at:d(21),kind:"needs_attention",detail:{problem:"sync_failing"},message:"We can't read new sales from your sales system right now. Reconnect it in Settings."},
+  {at:d(31),kind:"review",detail:{came_back:5,revenue:940,spent:193.5,from:d(75)},message:"Since "+md(75)+": 41 messages, 9 postcards and 15 gifts went out. 5 of those customers came back and spent about $940. Postcards and gifts cost $193.50."},
+  {at:d(33),kind:"step_paused",detail:{step:"gift",sent:15,came_back:1,cost:180,profit:0},message:"Paused the mailed gift step to protect your money: 15 customers got it, 1 came back. It cost $180 and brought about $0 in extra profit. Messages keep going. You can turn it back on any time."},
   {at:d(75),kind:"started",message:"Your plan is on. From here it runs by itself: new orders sync every hour and customers who come back stop getting messages."},
-  {at:d(76),kind:"plan_ready",message:"Your win-back plan is ready: 119 customers are slipping away, worth about $114,030 a year to you. Tap Start to turn it on."},
+  {at:d(76),kind:"plan_ready",detail:{slipping:119,year_value:114030},message:"Your win-back plan is ready: 119 customers are slipping away, worth about $114,030 a year to you. Tap Start to turn it on."},
   {at:d(76),kind:"rhythm_ready",message:"Learned each customer's own visit rhythm from your sales history."}]};
 }
 async function ctApLoad(){
@@ -8870,15 +8870,34 @@ function ctApPaint(){var a=document.getElementById("ctApBox");if(a)a.innerHTML=c
 function ctApShowTest(){return /[?&]planpreview=1/.test(location.search);}
 function ctApRows(){var d=CTAP.d;if(!d||!Array.isArray(d.log))return [];return d.log.filter(function(x){return x&&x.message&&(!x.test||ctApShowTest());});}
 function ctApDot(k){return k==="needs_attention"?"#D03B3B":(k==="step_paused"||k==="reminder"||k==="paused_by_owner")?"#E0A100":"#0CA30C";}
+function ctApMoney(v){v=Number(v)||0;return "$"+(v%1&&v<100?v.toFixed(2):Math.round(v).toLocaleString());}
+// One short line per note (owner: "make it one line"); the full sentence is one tap away.
+function ctApShort(x){
+ var t=x.detail||{},k=x.kind;
+ var md=function(v){var dt=new Date(v);return isNaN(dt)?"":dt.toLocaleDateString(undefined,{month:"short",day:"numeric"});};
+ if(k==="review"&&t.came_back!=null)return (t.from?"Since "+md(t.from):"Results")+": "+t.came_back+" came back · +"+ctApMoney(t.revenue)+" · cost "+ctApMoney(t.spent);
+ if(k==="step_paused"&&t.cost!=null)return "Paused "+(t.step==="postcard"?"postcard":"gift")+" step: cost "+ctApMoney(t.cost)+", brought "+ctApMoney(t.profit);
+ if(k==="needs_attention")return {not_connected:"Sales system disconnected",sync_failing:"Can't read new sales",sync_stale:"No new sales for a day"}[t.problem]||"Sales system needs attention";
+ if(k==="fixed")return "Sales system reconnected";
+ if(k==="started")return "Plan turned on";
+ if(k==="resumed")return "Plan turned back on";
+ if(k==="paused_by_owner")return "You paused the plan";
+ if(k==="reminder")return "Reminded you: plan waiting for Start";
+ if(k==="plan_ready")return "Plan ready: "+(t.slipping!=null?t.slipping+" slipping":"")+(t.year_value?" · "+ctApMoney(t.year_value)+"/yr":"");
+ if(k==="rhythm_ready")return "Learned each customer's rhythm";
+ return String(x.message||"").split(". ")[0];
+}
 function ctApLi(x){
  var dt=new Date(x.at),ds=isNaN(dt)?"":dt.toLocaleDateString(undefined,{month:"short",day:"numeric"});
- return '<div style="display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid #E7E8EB">'
-  +'<span style="width:9px;height:9px;border-radius:50%;background:'+ctApDot(x.kind)+';margin-top:5px;flex-shrink:0"></span>'
-  +'<div style="flex:1;font-size:13px;color:#0F1115;line-height:1.45">'+ctApE(x.message)+(x.test?' <span style="font-size:11px;background:#E7E8EB;border-radius:999px;padding:1px 7px;color:#0F1115">test run</span>':'')+'</div>'
-  +'<div style="font-size:12px;color:#0F1115;white-space:nowrap">'+ds+'</div></div>';
+ return '<details class="ctap-li" style="border-top:1px solid #E7E8EB"><summary style="display:flex;gap:10px;align-items:center;padding:9px 0;cursor:pointer;list-style:none">'
+  +'<span style="width:9px;height:9px;border-radius:50%;background:'+ctApDot(x.kind)+';flex-shrink:0"></span>'
+  +'<span style="flex:1;min-width:0;font-size:13px;color:#0F1115;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+ctApE(ctApShort(x))+(x.test?' <span style="font-size:11px;background:#E7E8EB;border-radius:999px;padding:1px 7px">test run</span>':'')+'</span>'
+  +'<span style="font-size:12px;color:#0F1115;white-space:nowrap">'+ds+'</span></summary>'
+  +'<div style="font-size:12.5px;color:#0F1115;line-height:1.45;padding:0 0 10px 19px">'+ctApE(x.message)+'</div></details>';
 }
 function ctApInner(){
  var rows=ctApRows();if(!rows.length)return "";
+ if(!document.getElementById("ctApCss")){var st=document.createElement("style");st.id="ctApCss";st.textContent=".ctap-li>summary::-webkit-details-marker{display:none}";document.head.appendChild(st);}
  var rest=rows.slice(3);
  return '<div style="padding:14px 18px 8px;border-radius:18px;background:#F6F7F9;margin:-6px 0 16px">'
   +'<div style="font:800 15px/1.2 Nunito,sans-serif;color:#0F1115;margin-bottom:6px">What autopilot did</div>'

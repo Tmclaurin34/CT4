@@ -286,7 +286,8 @@ begin
           format('Paused the %s step to protect your money: %s customers got it, %s came back. It cost $%s and brought about $%s in extra profit. Messages keep going. You can turn it back on any time.',
                  case when c.campaign_type = 'postcard' then 'postcard' else 'mailed gift' end,
                  v_n, v_back, to_char(v_cost, 'FM999,990'), to_char(v_profit, 'FM999,990')),
-          jsonb_build_object('campaign', c.name, 'sent', v_n, 'came_back', v_back, 'cost', v_cost, 'profit', v_profit,
+          jsonb_build_object('step', case when c.campaign_type = 'postcard' then 'postcard' else 'gift' end,
+                             'campaign', c.name, 'sent', v_n, 'came_back', v_back, 'cost', v_cost, 'profit', v_profit,
                              'baseline', c_baseline, 'ticket', round(v_ticket, 2), 'margin', v_margin), p_now);
         if v_note then actions := actions || jsonb_build_object('user', b.user_id, 'kind', 'step_paused', 'campaign', c.id, 'dry', dry); end if;
       end loop;
@@ -370,7 +371,9 @@ begin
                                        'needs_attention', s.needs_attention, 'reminders_sent', s.reminders_sent,
                                        'last_review_at', s.last_review_at)
                 from autopilot_state s where s.user_id = uid),
+    -- detail = the numbers behind each note (for the one-line view); the raw sync error stays server-side
     'log', (select coalesce(json_agg(json_build_object('at', l.at, 'kind', l.kind, 'message', l.message,
+                                                        'detail', l.detail - 'sync_error',
                                                         'test', l.dry_run) order by l.at desc), '[]'::json)
               from (select * from autopilot_log l where l.user_id = uid order by l.at desc limit 15) l)
   );

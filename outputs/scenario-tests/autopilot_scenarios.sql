@@ -119,6 +119,9 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', u1, 'role', 'authenticated')::text, true);
   r := clicktide_autopilot_status();
   out := out || jsonb_build_object('9_owner_status', r->'state'->>'status', '9_owner_log_rows', json_array_length(r->'log'));
+  out := out || jsonb_build_object(
+    '9_owner_sees_sync_error', (select count(*) from json_array_elements(r->'log') e where (e->'detail')::jsonb ? 'sync_error'),
+    '9_owner_paused_detail', (select (e->'detail')::jsonb - 'campaign' - 'baseline' - 'margin' - 'ticket' from json_array_elements(r->'log') e where e->>'kind' = 'step_paused' and not (e->>'test')::boolean limit 1));
   perform set_config('request.jwt.claims', json_build_object('sub', u2, 'role', 'authenticated')::text, true);
   r := clicktide_autopilot_status();
   out := out || jsonb_build_object('9_other_user_state', coalesce(r->'state'->>'status', 'none'), '9_other_user_log_rows', json_array_length(r->'log'));
