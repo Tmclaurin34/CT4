@@ -265,7 +265,7 @@ function render(){
          xm(1,'Keep mailing · $1.50 each','About '+extraN+' more this month, about '+money(extraCost)+'. Your bill would be about '+money(M.pl.p+extraCost+txExtra)+'.')+
          '</div>'
         :'<div class="ln"><span>Postcards</span><span>Your '+free+' free postcards cover everyone. $0 extra.</span></div>')+
-      '<div class="res" style="margin-top:14px"><span style="font-size:13px">Expected each month</span><b>About '+o.back+' customers back'+(keep||extraN===0?' · about '+money(o.profit)+' extra profit':'')+'</b><span style="font-size:12px">'+(keep||extraN===0?"Counts only customers who likely wouldn't have come back on their own.":"Stopping at "+free+" postcards may bring back a few fewer. You can switch any time.")+'</span></div>'+
+      '<div class="res" style="margin-top:14px"><span style="font-size:13px">Expected each month</span><b>'+(keep||extraN===0?'About ':'Up to about ')+o.back+' customers back'+(keep||extraN===0?' · about '+money(o.profit)+' extra profit':'')+'</b><span style="font-size:12px">'+(keep||extraN===0?"Counts only customers who likely wouldn't have come back on their own.":"Stopping at "+free+" postcards may bring back a few fewer. You can switch any time.")+'</span></div>'+
       '<div class="ln" style="font-weight:600"><span style="color:var(--ink)">You pay Clicktide</span><span>'+money(M.pl.p+bill)+' a month</span></div>'+
       '</div>'+
       '<div style="margin-top:26px"><button class="pill-btn go" id="start">Start my win-back plan</button></div>'+
