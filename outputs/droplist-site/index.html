@@ -5833,6 +5833,9 @@ function ctamCard(inner){return '<div class="ctam card" style="background:#fff;b
 function ctamDraw(){
  var el=document.getElementById("ctAM");if(!el)return;
  var head='<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><div style="font-weight:800;font-size:16px;color:#0F1115">Your welcome-back mailer</div><span style="font-size:11px;font-weight:700;background:#F1F2F4;color:#0F1115;padding:3px 9px;border-radius:99px">Made automatically</span>';
+ if(CTAM.editing&&CTAM.site){
+  el.innerHTML=ctamCard(head+'</div><p style="font-size:13.5px;color:#0F1115;margin:0 0 10px">Enter the right website and we\'ll design your mailer again.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input class="fi" id="ctamWeb" value="'+ctamEsc(String(CTAM.site).replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,""))+'" style="flex:1;min-width:200px;margin:0"/><button class="btn btn-gold" onclick="ctamSaveSite()">Design my mailer</button><button class="btn btn-ghost" onclick="ctamCancelEdit()">Cancel</button></div>'+(CTAM.err?'<div style="color:#B42318;font-size:13px;margin-top:8px">'+ctamEsc(CTAM.err)+'</div>':""));
+  return;}
  if(!CTAM.site){
   el.innerHTML=ctamCard(head+'</div><p style="font-size:13.5px;color:#0F1115;margin:0 0 10px">Add your website and we\'ll design a mailer for your regulars automatically, with your logo, colors, hours and photos.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input class="fi" id="ctamWeb" placeholder="yourbusiness.com" style="flex:1;min-width:200px;margin:0"/><button class="btn btn-gold" onclick="ctamSaveSite()">Design my mailer</button></div>'+ctamIgOffer()+(CTAM.err?'<div style="color:#B42318;font-size:13px;margin-top:8px">'+ctamEsc(CTAM.err)+'</div>':""));
   return;}
@@ -5841,15 +5844,15 @@ function ctamDraw(){
   +'<p style="font-size:13.5px;color:#0F1115;margin:0">Designing your mailer from '+ctamEsc(CTAM.site.replace(/^https?:\/\/(www\.)?/,""))+'… this takes about 20 seconds.</p></div>'
   +'<div style="height:4px;border-radius:99px;background:#F1F2F4;margin-top:12px;overflow:hidden"><div class="ct-am-bar" style="height:100%;width:6%;background:#E35B1F;border-radius:99px;transition:width 25s cubic-bezier(.2,.6,.3,1)"></div></div>');
   setTimeout(function(){var b=el.querySelector(".ct-am-bar");if(b)b.style.width="92%";},50);return;}
- if(!CTAM.scan){el.innerHTML=ctamCard(head+'</div><p style="font-size:13.5px;color:#B42318;margin:0 0 8px">'+ctamEsc(CTAM.err||"We couldn't read your website.")+'</p><button class="btn btn-ghost" onclick="ctamRetry()">Try again</button>');return;}
+ if(!CTAM.scan){el.innerHTML=ctamCard(head+'</div><p style="font-size:13.5px;color:#B42318;margin:0 0 8px">'+ctamEsc(CTAM.err||"We couldn't read your website.")+'</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost" onclick="ctamRetry()">Try again</button><button class="btn btn-ghost" onclick="ctamChangeSite()">Change website</button></div>');return;}
  var ok=localStorage.getItem(ctamOkKey());
  var ps=ctamPhotos();
  var sideBtn=function(k,t){return '<button class="btn '+(CTAM.side===k?'btn-gold':'btn-ghost')+'" style="padding:6px 12px;font-size:12.5px" onclick="CTAM.side=\''+k+'\';ctamDraw()">'+t+'</button>';};
  el.innerHTML=ctamCard(head+(ok?'<span style="font-size:11px;font-weight:700;background:#DCFCE7;color:#15803D;padding:3px 9px;border-radius:99px">Ready</span>':"")+'<span style="margin-left:auto;display:flex;gap:6px">'+sideBtn("outside","Outside")+sideBtn("inside","Inside")+'</span></div>'
-  +'<div class="ctam-stage" id="ctamStage"><div class="ctam-scaler" id="ctamScaler">'+ctamRenderCat(CTAM.side)+'</div></div>'
+  +ctamConfirmBox()+'<div class="ctam-stage" id="ctamStage"><div class="ctam-scaler" id="ctamScaler">'+ctamRenderCat(CTAM.side)+'</div></div>'
   +'<div style="font-size:12.5px;color:#0F1115;margin-top:8px">Made from '+ctamMadeFrom()+'. The customer, visits and QR code are samples; real mail uses your real regulars and your offers.'+(ps.length>1?' <a href="#" onclick="CTAM.coverIdx++;ctamDraw();return false" style="color:#0F1115;font-weight:700">Use a different cover photo</a>':"")+'</div>'
-  +(ps.length?ctamIgOffer():"")+(ok?'<div style="margin-top:10px;font-size:13px;color:#15803D;font-weight:700">✓ Your mailer is ready. We\'ll use this design when you mail your drifting regulars.</div>'
-      :(ps.length?'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px"><button class="btn btn-gold" onclick="ctamApprove()">Looks good, use my photos</button><span style="font-size:12px;color:#0F1115">By tapping, you confirm you own these photos and logo or have the right to use them in printed mail.</span></div>'
+  +(ps.length?ctamIgOffer():"")+ctamSiteLinks()+(ok?'<div style="margin-top:10px;font-size:13px;color:#15803D;font-weight:700">✓ Your mailer is ready. We\'ll use this design when you mail your drifting regulars.</div>'
+      :(CTAM.unconfirmed?'':ps.length?'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px"><button class="btn btn-gold" onclick="ctamApprove()">Looks good, use my photos</button><span style="font-size:12px;color:#0F1115">By tapping, you confirm you own these photos and logo or have the right to use them in printed mail.</span></div>'
                   :'<div style="margin-top:10px;font-size:13px;color:#0F1115">We didn\'t find photos we could use on your '+(CTAM.scan&&CTAM.scan.source==="instagram"?"Instagram":(CTAM.scan&&CTAM.scan.ig_merged?"website or Instagram":"website"))+' (we skip stock photos and close-up faces), so your mailer uses your brand colors.</div>'+ctamIgOffer()+'')));
  ctamFit();
 }
@@ -5859,15 +5862,63 @@ async function ctamSaveSite(){
  var v=ctWebNorm((document.getElementById("ctamWeb")||{}).value);
  if(!v){CTAM.err="Enter your website address, like yourbusiness.com.";ctamDraw();return;}
  if(/(^|\.)(instagram\.com|facebook\.com|fb\.com)$/i.test(String(v).replace(/^https?:\/\//,"").split("/")[0])){CTAM.err="That's a social media link. Tap Connect Instagram instead and we'll use your Instagram photos.";ctamDraw();return;}
- CTAM.err="";
- if(!DEMO&&typeof setBizFields==="function"){try{await setBizFields({website:v});}catch(e){}}
- if(bizLock)bizLock.website=v;
- CTAM.site=v;CTAM.scan=null;ctAutoMailerLoad();
+ CTAM.err="";CTAM.editing=false;
+ CTAM.unconfirmed=v;CTAM.site=v;CTAM.scan=null;ctAutoMailerLoad();
+}
+/*ct-site-manage*/
+function ctamSavedSite(){return ctWebNorm((typeof bizLock!=="undefined"&&bizLock&&bizLock.website)||"");}
+// Save the website (or "" to remove it). Returns "saved" | "code" (a 6-digit code was sent; the
+// change applies after the owner enters it) | "error".
+async function ctamPersistSite(v){
+ if(typeof DEMO!=="undefined"&&DEMO){if(bizLock)bizLock.website=v;return "saved";}
+ try{
+  if(typeof setBizFields==="function"&&await setBizFields({website:v})){
+   var b=(typeof loadBiz==="function")?await loadBiz():null;
+   if(b&&ctWebNorm(b.website||"")===ctWebNorm(v)){if(bizLock)bizLock.website=v;return "saved";}
+  }
+ }catch(e){}
+ if(typeof bizChangeRequest!=="function")return "error";
+ window.__bcFields={website:v};
+ await bizChangeRequest("email");
+ return document.getElementById("bcCode")?"code":"error";
+}
+async function ctamConfirmSite(btn){
+ var v=CTAM.unconfirmed;if(!v)return;
+ if(btn){btn.disabled=true;btn.textContent="Saving…";}
+ var r=await ctamPersistSite(v);
+ if(r==="saved"){CTAM.unconfirmed=null;ctamDraw();if(typeof ctToast==="function")ctToast("Website saved.","success");return;}
+ if(btn){btn.disabled=false;btn.textContent="Yes, that's us";}
+ if(r==="code"){if(typeof ctToast==="function")ctToast("Enter the 6-digit code we sent you to save your website.","info");return;}
+ if(typeof ctToast==="function")ctToast("Couldn't save your website right now. Please try again.","error");
+}
+function ctamChangeSite(){CTAM.editing=true;CTAM.err="";ctamDraw();var i=document.getElementById("ctamWeb");if(i){i.focus();i.select();}}
+function ctamCancelEdit(){CTAM.editing=false;CTAM.err="";ctamDraw();}
+async function ctamRemoveSite(){
+ var hasIg=!!(CTAM.scan&&CTAM.scan.ig_merged);
+ if(typeof confirmModal==="function"&&!(await confirmModal({title:"Remove your website?",message:hasIg?"Your mailer will be made from your Instagram photos only. You can add a website again any time.":"Your mailer will be cleared. You can add a website again any time.",okText:"Remove",cancelText:"Keep it"})))return;
+ if(CTAM.unconfirmed&&!ctamSavedSite()){CTAM.unconfirmed=null;CTAM.site="";CTAM.scan=null;ctAutoMailerLoad();return;}
+ var r=await ctamPersistSite("");
+ if(r==="saved"){try{localStorage.removeItem("ct_am_scan_"+CTAM.site);}catch(e){}CTAM.unconfirmed=null;CTAM.site="";CTAM.scan=null;ctAutoMailerLoad();if(typeof ctToast==="function")ctToast("Website removed.","success");return;}
+ if(r==="code"){if(typeof ctToast==="function")ctToast("Enter the 6-digit code we sent you to remove your website.","info");return;}
+ if(typeof ctToast==="function")ctToast("Couldn't remove your website right now. Please try again.","error");
+}
+function ctamSiteLinks(){
+ if(!CTAM.site||(CTAM.scan&&CTAM.scan.source==="instagram"))return "";
+ return '<div style="font-size:12.5px;color:#0F1115;margin-top:8px"><a href="#" onclick="ctamChangeSite();return false" style="color:#0F1115">Wrong website? Change it</a> · <a href="#" onclick="ctamRemoveSite();return false" style="color:#0F1115">Remove website</a></div>';
+}
+function ctamConfirmBox(){
+ if(!CTAM.unconfirmed||!CTAM.scan)return "";
+ var nm=ctamEsc(CTAM.scan.business_name||"this business"),host=ctamEsc(String(CTAM.site||"").replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,""));
+ return '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#F6F7F9;border-radius:12px;padding:12px 14px;margin:0 0 12px">'
+  +'<div style="flex:1;min-width:200px;font-size:13.5px;color:#0F1115">Is this your business? <b>'+nm+'</b> · '+host+'</div>'
+  +'<button class="btn btn-gold" style="padding:8px 14px;font-size:13px" onclick="ctamConfirmSite(this)">Yes, that\'s us</button>'
+  +'<button class="btn btn-ghost" style="padding:8px 14px;font-size:13px" onclick="ctamChangeSite()">No, change it</button></div>';
 }
 function ctamRetry(){CTAM.scan=null;CTAM.err="";try{localStorage.removeItem("ct_am_scan_"+CTAM.site);}catch(e){}ctAutoMailerLoad();}
 function ctamApprove(){try{localStorage.setItem(ctamOkKey(),new Date().toISOString());}catch(e){}ctamDraw();}
 async function ctAutoMailerLoad(){
- var site=ctWebNorm((typeof bizLock!=="undefined"&&bizLock&&bizLock.website)||CTAM.site||"");
+ var site=ctWebNorm(CTAM.unconfirmed||(typeof bizLock!=="undefined"&&bizLock&&bizLock.website)||CTAM.site||"");
+ if(CTAM.unconfirmed&&ctWebNorm(CTAM.unconfirmed)===ctamSavedSite())CTAM.unconfirmed=null; // saved (e.g. after the code)
  CTAM.site=site;
  if(!site&&!DEMO&&await ctamIgLoad())site=CTAM.site;
  if(!site){ctamDraw();return;}
