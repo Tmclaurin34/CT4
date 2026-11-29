@@ -88,7 +88,7 @@ var BIZ={
 };
 // Proposed pricing (preview): plans are sized by REGULARS (2+ visits), not every customer ever imported.
 var PLANS={Local:{p:79,pc:10,tx:300,lim:300},Growth:{p:199,pc:30,tx:1500,lim:1500},Scale:{p:349,pc:40,tx:2500,lim:1e9}};
-var state={step:0,type:"Salon",pos:"",sel:1,plan:null};
+var state={step:0,type:"Salon",pos:"",sel:1,plan:null,extraMail:false};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function money(n){return "$"+Math.round(n).toLocaleString();}
 // What the amount above the plan price pays for, in plain words ("12 extra postcards").
@@ -248,25 +248,36 @@ function render(){
       '<div style="margin-top:22px"><button class="pill-btn go" data-go="4">Next: who to win back</button></div><button class="back" data-go="2">← Back</button>';
   }
   if(state.step===4){
-    var o=M.O[state.sel]||M.O[1];
+    // One plan, chosen for them (everyone worth winning back), and one money question (owner, 2026-11-29:
+    // "they dont know what they should do ... its to complicated"). No levels, no gifts at sign-up.
+    var o=M.O[1]||M.O[0],free=M.pl.pc,need=o.pcs,extraN=Math.max(0,need-free),extraCost=Math.round(extraN*1.5*100)/100;
+    var keep=!!state.extraMail&&extraN>0,txExtra=o.tx||0,bill=(keep?extraCost:0)+txExtra;
+    var xm=function(v,title,sub){var on=(v===1)===keep;return '<div class="opt '+(on?"on":"")+'" data-xm="'+v+'"><div><h3>'+title+'</h3><small>'+sub+'</small></div></div>';};
     h=steps()+'<h1 style="font-size:34px;line-height:1.15">Your win-back plan is ready</h1>'+
-      '<p class="lead">On the '+M.plan+' plan ('+money(M.pl.p)+'/mo). Now pick how many slipping customers to win back.</p>'+
-      '<div class="hand" aria-hidden="true">we suggest this one<svg viewBox="0 0 46 34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6c10 2 24 4 30 16"/><path d="M27 19l7 4 3-8"/></svg></div>'+
-      '<div class="panel" style="margin-top:6px">'+M.O.map(function(x,i){if(!x)return "";return '<div class="opt '+(i===state.sel?"on":"")+'" data-sel="'+i+'"><div><h3>'+x.k+(i===1?' <span class="tag t-b" style="vertical-align:2px">Suggested</span>':'')+'</h3><small>'+x.who+' · '+x.n+'</small><small style="display:block;margin-top:3px">'+(x.cred>0?'about '+money(x.cred)+' in discounts at your register, only when they come back':'no discounts, a friendly message instead')+'</small></div><div class="amt" style="text-align:right">'+money(M.pl.p+x.bill)+'<small>/mo</small><small style="display:block;font-size:11.5px;max-width:170px">'+(x.bill>0?money(M.pl.p)+' plan + '+money(x.bill)+' for '+extraWords(x,M.pl):'everything included in your plan')+'</small></div></div>';}).join("")+
-      '<div class="res"><span style="font-size:13px">Expected each month</span><b>About '+o.back+' customers back · about '+money(o.profit)+' extra profit</b><span style="font-size:12px">Counts only customers who likely wouldn\'t have come back on their own.</span></div>'+
-      '<div class="ln"><span>Offer</span><span>'+(M.credit?money(M.credit)+" off "+money(M.minS)+"+":"A friendly message (tickets too small for a credit)")+'</span></div>'+
-      '<div class="ln"><span>Texts</span><span>'+o.txt.toLocaleString()+" of "+M.pl.tx.toLocaleString()+" included"+(o.tx>0?" · "+money(o.tx)+" extra":"")+'</span></div>'+
-      '<div class="ln"><span>Postcards</span><span>'+o.pcs+" · "+(o.pcx>0?money(o.pcx)+" extra":"covered by your plan")+'</span></div>'+
-      '<div class="ln"><span>Mailed gifts</span><span>'+(o.giftsOK?money(o.gift)+" for top customers":"Not yet, until results justify it")+'</span></div>'+
-      '<div class="ln" style="font-weight:600"><span style="color:var(--ink)">You pay Clicktide</span><span>'+money(M.pl.p+o.bill)+' a month'+(o.bill>0?' ('+money(M.pl.p)+' plan + '+money(o.bill)+' for '+extraWords(o,M.pl)+')':' (your plan, nothing extra)')+'</span></div>'+
-      '<div class="ln"><span>Discounts at your register</span><span>'+(o.cred>0?'about '+money(o.cred)+', only when they come back (not paid to Clicktide)':'none')+'</span></div></div>'+
+      '<p class="lead">Clicktide will reach out to your <b>'+o.n.toLocaleString()+' slipping regulars</b>: a free text or email first, then a postcard for anyone who still doesn\'t come back.</p>'+
+      '<div class="panel" style="margin-top:6px">'+
+      '<div class="ln" style="font-weight:600"><span style="color:var(--ink)">Included in your '+money(M.pl.p)+' plan</span><span>'+M.pl.tx.toLocaleString()+' texts and '+free+' postcards a month</span></div>'+
+      '<div class="ln"><span>Your offer</span><span>'+(M.credit?money(M.credit)+" off "+money(M.minS)+"+, only when they come back":"A friendly message (tickets too small for a discount)")+'</span></div>'+
+      (extraN>0
+        ?'<div style="margin-top:14px;font-weight:700;font-size:15px">When your '+free+' postcards run out</div>'+
+         '<div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">'+
+         xm(0,'Stop there · $0 extra','The rest get messages only. Your bill stays '+money(M.pl.p+txExtra)+' a month.')+
+         xm(1,'Keep mailing · $1.50 each','About '+extraN+' more this month, about '+money(extraCost)+'. Your bill would be about '+money(M.pl.p+extraCost+txExtra)+'.')+
+         '</div>'
+        :'<div class="ln"><span>Postcards</span><span>Your '+free+' free postcards cover everyone. $0 extra.</span></div>')+
+      '<div class="res" style="margin-top:14px"><span style="font-size:13px">Expected each month</span><b>About '+o.back+' customers back'+(keep||extraN===0?' · about '+money(o.profit)+' extra profit':'')+'</b><span style="font-size:12px">'+(keep||extraN===0?"Counts only customers who likely wouldn't have come back on their own.":"Stopping at "+free+" postcards may bring back a few fewer. You can switch any time.")+'</span></div>'+
+      '<div class="ln" style="font-weight:600"><span style="color:var(--ink)">You pay Clicktide</span><span>'+money(M.pl.p+bill)+' a month</span></div>'+
+      '</div>'+
       '<div style="margin-top:26px"><button class="pill-btn go" id="start">Start my win-back plan</button></div>'+
-      '<div class="note" id="startnote">Nothing is sent until you start. You can change any of this any time.</div><button class="back" data-go="3">← Back</button>';
+      '<div style="margin-top:12px"><button class="back" id="skip" style="font-weight:700">Skip for now</button></div>'+
+      '<div class="note" id="startnote">Nothing is sent until you start. Gifts are always your choice later, one by one.</div><button class="back" data-go="3">← Back</button>';
   }
   app.innerHTML=h;
 }
 document.addEventListener("click",function(e){
-  var el=e.target.closest("[data-t],[data-go],[data-pos],[data-sel],[data-plan],#start");if(!el)return;
+  var el=e.target.closest("[data-t],[data-go],[data-pos],[data-sel],[data-plan],[data-xm],#start,#skip");if(!el)return;
+  if(el.dataset.xm){state.extraMail=el.dataset.xm==="1";render();return;}
+  if(el.id==="skip"){document.getElementById("startnote").textContent="Nothing will be sent. Your plan waits on your dashboard whenever you're ready.";return;}
   if(el.dataset.plan){state.plan=el.dataset.plan;render();return;}
   if(el.dataset.t){state.type=el.dataset.t;state.sel=1;state.plan=null;render();return;}
   if(el.dataset.go){state.step=+el.dataset.go;render();scrollTo(0,0);return;}
