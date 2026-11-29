@@ -28,16 +28,6 @@ A third choice: the **self-mailer for the best regulars, the postcard for everyo
 
 The owner sets nothing; the engine decides per customer. The monthly results line should report each piece separately (sent, came back, cost).
 
-## Budget at sign-up (preview, 2026-11-29)
-
-`outputs/website-redesign/signup-preview.html`, budget step: "What we mail" (Postcard / Self-mailer / Both) changes the budget.
-- About 40% of the covered customers get a mailed piece.
-- **Postcards:** the plan's included postcards are used first, then $1.50 each.
-- **Self-mailers:** $2.50 each, with none included.
-- **Both:** the best regulars (top 20% of the eligible list) get the self-mailer and the rest get postcards.
-- **Assumption:** a self-mailer brings back the same share of customers as a postcard. No lift is assumed until real results exist.
-- **Sample salon (Growth, Recommended):** Postcard $100 budget, pays $219/mo · Self-mailer $185, $304/mo · Both $130, $254/mo.
-
 ## Launch steps (after Shopify approves)
 
 1. **Store the choice on the account.** Today it lives only in the owner's browser (`ct_mail_piece`). Add `clicktide.mail_piece text not null default 'postcard' check (mail_piece in ('postcard','selfmailer','both'))`, owner-writable, and have the card read and write it instead of localStorage.
