@@ -3,27 +3,27 @@
   {
    "businesses": 10,
    "monthly_revenue": 2993,
-   "monthly_profit": 1816
+   "monthly_profit": 2106
   },
   {
    "businesses": 25,
    "monthly_revenue": 7483,
-   "monthly_profit": 4642
+   "monthly_profit": 5367
   },
   {
    "businesses": 50,
    "monthly_revenue": 14967,
-   "monthly_profit": 9350
+   "monthly_profit": 10800
   },
   {
    "businesses": 100,
    "monthly_revenue": 29933,
-   "monthly_profit": 18768
+   "monthly_profit": 21668
   },
   {
    "businesses": 200,
    "monthly_revenue": 59867,
-   "monthly_profit": 37603
+   "monthly_profit": 43403
   }
  ],
  "meta": [

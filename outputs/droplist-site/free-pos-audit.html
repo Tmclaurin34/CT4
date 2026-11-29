@@ -1193,8 +1193,8 @@ async function renderReport(a){
       +'<div class="next3"><div><b>1</b><span><strong>Pick a win-back campaign</strong>Start from Clicktide\'s ready-made win-back and welcome campaigns, or write your own.</span></div><div><b>2</b><span><strong>You decide what goes out</strong>Nothing sends until you turn a campaign on. Texts only go to customers who opted in.</span></div><div><b>3</b><span><strong>See who actually comes back</strong>Recovered revenue counts only real return visits from customers Clicktide contacted.</span></div></div>'
       +'<div class="plans">'
       +plan("Local",79,"Small businesses",["Up to 200 customers","Email included · postcards $1.50 each","Win-Back Playbook + library campaigns","Digital reward codes","Recovered-revenue tracking","Monday Drift Report"],recommend)
-      +plan("Growth",199,"Growing businesses",["Up to 1,000 customers","Everything in Local","1,500 texts/mo included","Retention analytics","Email & Brand Studio","Gift auto-send"],recommend)
-      +plan("Scale",449,"Larger businesses",["Unlimited customers","Everything in Growth","5,000 texts/mo included","AI campaign suggestions","White-label branding"],recommend)
+      +plan("Growth",199,"Growing businesses",["Up to 1,000 customers","Everything in Local","500 texts/mo included","Retention analytics","Email & Brand Studio","Gift auto-send"],recommend)
+      +plan("Scale",449,"Larger businesses",["Unlimited customers","Everything in Growth","1,000 texts/mo included","AI campaign suggestions","White-label branding"],recommend)
       +'</div>'+((r.customers_analyzed||0)>1000?'<p class="small muted" style="text-align:center;margin-top:12px">You have '+num(r.customers_analyzed)+' customers — more than Growth\'s 1,000, so Scale covers all of them.</p>':'')+'<div class="err" id="payErr" role="alert" style="max-width:560px;margin:14px auto 0"></div></section>';
   }else{
     html+='<section class="blk" style="padding:34px 0 0;text-align:center"><a class="btn btn-dark" href="/">Open your dashboard &rarr;</a></section>';

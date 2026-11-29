@@ -106,11 +106,11 @@ for col in "CDE":
 p["I6"] = "Shopify installs pay Shopify's 2.9%; web sign-ups pay Stripe's 2.9% + $0.30."
 LINES = [
     ("Customer emails (win-back, welcome, address asks)", "email", 300, 1500, 3000, "About 2-5 emails per slipping or new customer per month."),
-    ("Customer texts (included in the plan)", "sms", 0, 1500, 5000, "Local has no texting; Growth 1,500 and Scale 5,000 included (code: PLAN_SMS_LIMITS)."),
+    ("Customer texts (included in the plan)", "sms", 0, 500, 1000, "Owner decision 2026-11-29: Local no texting; Growth 500, Scale 1,000 included (was 1,500 / 5,000; live PLAN_SMS_LIMITS changes after Shopify)."),
     ("Business's texting number", "phone_no", 0, 1, 1, "Each business texts from its own registered number."),
     ("Business's texting registration (monthly)", "tendlc_mo", 0, 1, 1, "Per-business 10DLC campaign fee."),
     ("Texting registration set-up, spread monthly", "tendlc_spread", 0, 1, 1, "The one-time $61 spread over 12 months so it counts against the price."),
-    ("Customer replies and STOP texts received", "sms_in", 0, 75, 250, "About 5% of sent texts get a reply or STOP."),
+    ("Customer replies and STOP texts received", "sms_in", 0, 25, 50, "About 5% of sent texts get a reply or STOP."),
     ("Maya answers", "maya", 10, 20, 30, "Owner questions in the help chat."),
     ("AI campaign suggestions", "ai_suggest", 0, 0, 4, "Scale only, weekly."),
     ("'Write with AI' drafts", "ai_write", 5, 10, 20, "Campaign and email copy help."),
@@ -200,7 +200,7 @@ rc["A2"] = "Worst case = 'Per business per month' (every included text used, set
 rc["A2"].font = Font(name=F, italic=True, color="646A73")
 header(rc, 4, ["Assumption", "Value", "Why"])
 ASSUME = [
-    ("Share of included texts a business actually uses", 0.40, PCT, True, "Win-backs only text slipping regulars; most businesses won't hit 1,500 / 5,000 a month."),
+    ("Share of included texts a business actually uses", 0.85, PCT, True, "With 500 / 1,000 included, most businesses use most of them (a 600-customer salon sends ~445 a month). Extra texts are paid at $0.05, not counted here."),
     ("Customer replies + STOP texts, as a share of sent texts", 0.05, PCT, False, "Same 5% as the worst case."),
     ("Months a business stays (average)", 24, NUM, True, "About 4% cancel each month. Shorter stays make set-up and sign-up costs heavier."),
     ("Cost to sign up one business (ads, prospect postcards, free trial)", 150, USD, True, "Estimate; spread over the months a business stays."),

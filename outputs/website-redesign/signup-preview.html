@@ -87,7 +87,7 @@ var BIZ={
   "Auto shop":{name:"Shore Auto Care",c:380,iv:[100,200],avg:[220,620],m:.50}
 };
 // Proposed pricing (preview): plans are sized by REGULARS (2+ visits), not every customer ever imported.
-var PLANS={Local:{p:79,pc:10,tx:300,lim:300},Growth:{p:199,pc:30,tx:1500,lim:1500},Scale:{p:349,pc:40,tx:2500,lim:1e9}};
+var PLANS={Local:{p:79,pc:10,tx:0,lim:300},Growth:{p:199,pc:30,tx:500,lim:1500},Scale:{p:349,pc:40,tx:1000,lim:1e9}};
 var state={step:0,type:"Salon",pos:"",sel:1,plan:null,extraMail:false};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function money(n){return "$"+Math.round(n).toLocaleString();}
@@ -231,9 +231,9 @@ function render(){
       '<div style="margin-top:26px"><button class="pill-btn go" data-go="3">See my plan</button></div><button class="back" data-go="1">← Back</button>';
   }
   if(state.step===3){
-    var FEAT={Local:["Up to 300 regulars","Email + 300 texts a month","10 mailed postcards a month","Your brand on every text, email and postcard"],
-      Growth:["Up to 1,500 regulars","Email + 1,500 texts a month","30 mailed postcards a month","Your brand, gift menu and analytics"],
-      Scale:["Unlimited regulars, multiple locations","Email + 2,500 texts a month","40 mailed postcards a month","AI suggestions"]};
+    var FEAT={Local:["Up to 300 regulars","Email (no texting)","10 mailed postcards a month","Your brand on every text, email and postcard"],
+      Growth:["Up to 1,500 regulars","Email + 500 texts a month","30 mailed postcards a month","Your brand, gift menu and analytics"],
+      Scale:["Unlimited regulars, multiple locations","Email + 1,000 texts a month","40 mailed postcards a month","AI suggestions"]};
     h=steps()+'<h1 style="font-size:34px;line-height:1.15">Pick your plan</h1>'+
       '<p class="lead">You have <b>'+M.regulars.toLocaleString()+' regulars</b> (customers who came back at least twice). One-time buyers are free on every plan. 30 days free, cancel anytime.</p>'+'<p class="lead" data-mark="ct-keep-vs-new" style="margin-top:-4px">Keeping a regular costs <b>5 to 25 times less</b> than finding a new customer (research cited by Harvard Business Review).</p>'+
       '<div class="hand" aria-hidden="true">fits your business<svg viewBox="0 0 46 34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6c10 2 24 4 30 16"/><path d="M27 19l7 4 3-8"/></svg></div>'+
@@ -256,7 +256,7 @@ function render(){
     h=steps()+'<h1 style="font-size:34px;line-height:1.15">Your win-back plan is ready</h1>'+
       '<p class="lead">Clicktide will reach out to your <b>'+o.n.toLocaleString()+' slipping regulars</b>: a free text or email first, then a postcard for anyone who still doesn\'t come back.</p>'+
       '<div class="panel" style="margin-top:6px">'+
-      '<div class="ln" style="font-weight:600"><span style="color:var(--ink)">Included in your '+money(M.pl.p)+' plan</span><span>'+M.pl.tx.toLocaleString()+' texts and '+free+' postcards a month</span></div>'+
+      '<div class="ln" style="font-weight:600"><span style="color:var(--ink)">Included in your '+money(M.pl.p)+' plan</span><span>'+(M.pl.tx?M.pl.tx.toLocaleString()+' texts and ':'email (no texting) and ')+free+' postcards a month</span></div>'+
       '<div class="ln"><span>Your offer</span><span>'+(M.credit?money(M.credit)+" off "+money(M.minS)+"+, only when they come back":"A friendly message (tickets too small for a discount)")+'</span></div>'+
       (extraN>0
         ?'<div style="margin-top:14px;font-weight:700;font-size:15px">When your '+free+' postcards run out</div>'+

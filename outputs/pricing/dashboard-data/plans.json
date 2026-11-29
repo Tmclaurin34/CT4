@@ -13,22 +13,22 @@
   {
    "plan": "Growth",
    "price": 199,
-   "usage_cost": 41.68,
+   "usage_cost": 25.87,
    "payment_fees": 5.92,
    "fixed_share": 2.69,
-   "total_cost": 50.29,
-   "profit": 148.71,
-   "margin": 0.7473
+   "total_cost": 34.47,
+   "profit": 164.53,
+   "margin": 0.8268
   },
   {
    "plan": "Scale",
    "price": 349,
-   "usage_cost": 98.64,
+   "usage_cost": 35.38,
    "payment_fees": 10.27,
    "fixed_share": 2.69,
-   "total_cost": 111.59,
-   "profit": 237.41,
-   "margin": 0.6803
+   "total_cost": 48.33,
+   "profit": 300.67,
+   "margin": 0.8615
   }
  ],
  "meta": [

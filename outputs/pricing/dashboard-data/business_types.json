@@ -28,7 +28,7 @@
    "return_3mo": 0.5,
    "return_12mo": 1.0,
    "clicktide_revenue": 270,
-   "clicktide_profit": 168
+   "clicktide_profit": 184
   },
   {
    "business": "Hair salon",
@@ -43,7 +43,7 @@
    "return_3mo": 0.9,
    "return_12mo": 1.8,
    "clicktide_revenue": 258,
-   "clicktide_profit": 163
+   "clicktide_profit": 179
   },
   {
    "business": "Boutique",
@@ -58,7 +58,7 @@
    "return_3mo": 0.6,
    "return_12mo": 1.2,
    "clicktide_revenue": 276,
-   "clicktide_profit": 170
+   "clicktide_profit": 186
   },
   {
    "business": "Restaurant",
@@ -73,7 +73,7 @@
    "return_3mo": 1.2,
    "return_12mo": 2.5,
    "clicktide_revenue": 460,
-   "clicktide_profit": 271
+   "clicktide_profit": 334
   },
   {
    "business": "Gym / studio",
@@ -88,7 +88,7 @@
    "return_3mo": 3.8,
    "return_12mo": 7.7,
    "clicktide_revenue": 442,
-   "clicktide_profit": 265
+   "clicktide_profit": 328
   }
  ],
  "meta": [

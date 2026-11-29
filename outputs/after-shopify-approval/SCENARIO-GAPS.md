@@ -75,6 +75,17 @@ Result: 13 pass, 8 pass with caveats, 1 fails.
     - **Website logos** saved by the mail card: copy them into the `logos` bucket (also in SELF-MAILER-RUNBOOK step 5).
     - **Not ours to change:** `pg_net` sits in the public schema (Supabase's own warning, existing since the start).
 
+26. **Fewer included texts** (owner decision 2026-11-29: "lets make texts less for scale and growth"). Local stays at no texting.
+    - New allowances: Growth **500**/mo (was 1,500), Scale **1,000**/mo (was 5,000). Extra texts stay **$0.05** each.
+    - Worst-case margin: Growth 75% → 83%, Scale 68% → 86%.
+    - **Live places to change, all at once:**
+      - `PLAN_SMS_LIMITS` in `campaign-runner` and `send-customer-sms`
+      - live `index.html` plan cards and FAQ, and `free-pos-audit.html`
+      - the Shopify app listing plan descriptions (review freeze until approved)
+      - Maya's prompt and MISSION.md
+    - **Existing Growth/Scale subscribers, if any:** keep their old allowance until renewal, or tell them first. **Owner decides.**
+    - **Before switching:** add the usage meter (75% / 90% / 100% warnings) so owners aren't surprised.
+
 ## Known and acceptable for now
 - **Shopify `customers/data_request`:** support gets an email with SQL to run by hand (30-day deadline).
 - **Old unsubscribe links:** links sent before the per-business change opt the person out of every business (deliberate).
