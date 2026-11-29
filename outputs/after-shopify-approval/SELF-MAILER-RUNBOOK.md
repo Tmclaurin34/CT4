@@ -18,9 +18,19 @@ Owner decisions (2026-11-29):
   - Self-mailer: `postcard_design` = `selfmailer`, `gift_name` "Mailed Self-Mailer", `gift_cost` 2.5.
 - **Today the live engine mails all of these as a $1.50 Modern postcard.** It prints any design it doesn't know as Modern.
 
+## "Both" (owner, 2026-11-29)
+
+A third choice: the **self-mailer for the best regulars, the postcard for everyone else**. Each customer still gets one mailed piece per time they slip away, which keeps the 3-touches rule. On the preview, Start saves `postcard_design` = `both` and `gift_name` "Mailed Self-Mailer (best regulars) or Postcard".
+
+**Engine rule at launch:** a slipping customer gets the self-mailer when both of these are true. Otherwise they get the postcard.
+- **They're a best regular:** in the top 20% of the business's customers by yearly value (average visit × 365 ÷ their own rhythm), with 3 or more visits.
+- **It's worth it:** the $2.50 passes the spending rule, meaning spend ≤ chance × their 90-day worth × ½.
+
+The owner sets nothing; the engine decides per customer. The monthly results line should report each piece separately (sent, came back, cost).
+
 ## Launch steps (after Shopify approves)
 
-1. **Store the choice on the account.** Today it lives only in the owner's browser (`ct_mail_piece`). Add `clicktide.mail_piece text not null default 'postcard' check (mail_piece in ('postcard','selfmailer'))`, owner-writable, and have the card read and write it instead of localStorage.
+1. **Store the choice on the account.** Today it lives only in the owner's browser (`ct_mail_piece`). Add `clicktide.mail_piece text not null default 'postcard' check (mail_piece in ('postcard','selfmailer','both'))`, owner-writable, and have the card read and write it instead of localStorage.
 2. **Self-mailer printing (Postalytics):**
    - **Why Postalytics:** Lob only does self-mailers on its Enterprise plan. Postalytics' published price is $1.531 for a 17.75×9 tri-fold sent First Class on the free plan, and `POSTALYTICS_API_KEY` is already saved in Supabase.
    - **Before building:** ask the owner to confirm the plan and the paper (80# gloss).
@@ -35,4 +45,4 @@ Owner decisions (2026-11-29):
 
 ## Preview
 
-https://2865ca86.clicktide-app.pages.dev/?demo=1. Under the monthly note, tap "Add", enter a website, and switch between Postcard and Self-mailer. Double-click either piece to flip it (postcard: front/back; self-mailer: outside/inside; `site-patches/mail_flip_patch.py`).
+https://733d938e.clicktide-app.pages.dev/?demo=1. Under the monthly note, tap "Add", enter a website, and switch between Postcard and Self-mailer. Double-click either piece to flip it (postcard: front/back; self-mailer: outside/inside; `site-patches/mail_flip_patch.py`).

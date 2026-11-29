@@ -1315,7 +1315,7 @@ function spqSteps(){
   var out=[];
   if(spqHas("goals","winback")){var d=spqDays();
     out.push(msg({name:spqAuto()?"Playbook: Rhythm friendly message":"Playbook: Day-"+d[0]+" friendly message",trigger:spqAuto()?"Win-back: drifting from their usual rhythm":d[0]+"-day inactive",campaign_type:"message_only",delivery_channel:ch,message:M.m1,sms_message:M.s1,cooldown_days:90,offerable:true,_k:"m1",_ks:"s1"}));
-    if(post)out.push(st({name:spqAuto()?"Playbook: Rhythm postcard":"Playbook: Day-"+d[1]+" postcard",trigger:spqAuto()?"Win-back: at risk, well past their usual rhythm":d[1]+"-day inactive",gift_name:(typeof ctMcPiece==="function"&&ctMcPiece()==="selfmailer")?"Mailed Self-Mailer":"Mailed Postcard",gift_cost:(typeof ctMcPiece==="function"&&ctMcPiece()==="selfmailer")?2.5:1.5,campaign_type:"postcard",postcard_design:(typeof ctMcDesign==="function")?ctMcDesign():"bold",delivery_channel:"email",message:M.pc,cooldown_days:90}));
+    if(post)out.push(st({name:spqAuto()?"Playbook: Rhythm postcard":"Playbook: Day-"+d[1]+" postcard",trigger:spqAuto()?"Win-back: at risk, well past their usual rhythm":d[1]+"-day inactive",gift_name:(typeof ctMcGiftName==="function")?ctMcGiftName():"Mailed Postcard",gift_cost:(typeof ctMcPiece==="function"&&ctMcPiece()==="selfmailer")?2.5:1.5,campaign_type:"postcard",postcard_design:(typeof ctMcDesign==="function")?ctMcDesign():"bold",delivery_channel:"email",message:M.pc,cooldown_days:90}));
     else out.push(st({name:spqAuto()?"Playbook: Rhythm second message":"Playbook: Day-"+d[1]+" second message",trigger:spqAuto()?"Win-back: at risk, well past their usual rhythm":d[1]+"-day inactive",campaign_type:"message_only",delivery_channel:ch,message:M.m2,sms_message:M.s2,cooldown_days:90}));
     if(gift)out.push(st({name:spqAuto()?"Playbook: Rhythm thank-you gift":"Playbook: Day-"+d[2]+" thank-you gift",trigger:spqAuto()?"Win-back: at risk, still away after the postcard":d[2]+"-day inactive",gift_name:"Branded Thank-You Gift",campaign_type:"physical_gift",delivery_channel:"email",message:M.gift,cooldown_days:180}));
   }
@@ -5830,8 +5830,13 @@ async function ctamIgLoad(){
 
 function ctAutoMailerSlot(){setTimeout(ctAutoMailerLoad,0);return '<div id="ctAM"></div>';}
 /*ct-mail-choice*/
-// "What we mail": postcard ($1.50) or self-mailer ($2.50). Kept in this browser until the account field exists.
-function ctMcPiece(){try{return localStorage.getItem("ct_mail_piece")==="selfmailer"?"selfmailer":"postcard";}catch(e){return "postcard";}}
+// "What we mail": postcard ($1.50), self-mailer ($2.50), or both (self-mailer for the best regulars,
+// postcard for everyone else; one mailed piece per customer). Kept in this browser until the account field exists.
+function ctMcPiece(){try{var v=localStorage.getItem("ct_mail_piece");return v==="selfmailer"||v==="both"?v:"postcard";}catch(e){return "postcard";}}
+// Which piece the card is showing: under "Both" the owner can look at either.
+function ctMcView(){var p=ctMcPiece();return p==="both"?(window._ctMcView==="postcard"?"postcard":"selfmailer"):p;}
+function ctMcShow(v){window._ctMcView=v;ctamDraw();}
+function ctMcGiftName(){var p=ctMcPiece();return p==="selfmailer"?"Mailed Self-Mailer":p==="both"?"Mailed Self-Mailer (best regulars) or Postcard":"Mailed Postcard";}
 function ctMcIgHandle(){try{return localStorage.getItem("ct_ig_handle")||"";}catch(e){return "";}}
 // Sign-up box: a website is saved as the website; an Instagram handle or link is remembered for Connect Instagram.
 function ctObSite(v){
@@ -5840,8 +5845,8 @@ function ctObSite(v){
  if(m){try{localStorage.setItem("ct_ig_handle","@"+m[1]);}catch(e){}return "";}
  return ctWebNorm(t);
 }
-function ctMcDesign(){return ctMcPiece()==="selfmailer"?"selfmailer":((typeof ctamPostcardPhoto==="function"&&ctamPostcardPhoto())?"photo":"bold");}
-function ctMcTitle(){if(!CTAM.scan)return "Your postcard and mailer";return ctMcPiece()==="postcard"?"Your welcome-back postcard":"Your welcome-back mailer";}
+function ctMcDesign(){var p=ctMcPiece();return p==="selfmailer"||p==="both"?p:((typeof ctamPostcardPhoto==="function"&&ctamPostcardPhoto())?"photo":"bold");}
+function ctMcTitle(){var p=ctMcPiece();if(!CTAM.scan||p==="both")return "Your postcard and mailer";return p==="postcard"?"Your welcome-back postcard":"Your welcome-back mailer";}
 function ctMcNoSiteText(){
  var h=ctMcIgHandle();
  return h?"You gave us "+ctamEsc(h)+" when you signed up. Tap Connect Instagram and we\'ll design your postcard and mailer from your photos, or add your website."
@@ -5851,12 +5856,21 @@ function ctMcChoice(){
  var p=ctMcPiece();
  var b=function(k,t,sub){var on=p===k;return '<button type="button" aria-pressed="'+on+'" onclick="ctMcSet(\''+k+'\')" style="flex:1;min-width:160px;text-align:left;padding:10px 14px;border-radius:14px;cursor:pointer;font:inherit;color:#0F1115;border:'+(on?'2px solid #0F1115':'1px solid #E7E8EB')+';background:'+(on?'#F6F7F9':'#fff')+'"><div style="font-weight:700;font-size:14px">'+t+'</div><div style="font-size:12.5px;color:#3A3F47;margin-top:2px">'+sub+'</div></button>';};
  return '<div style="margin:0 0 12px"><div style="font-size:12.5px;font-weight:700;color:#0F1115;margin-bottom:6px">What we mail</div><div style="display:flex;gap:8px;flex-wrap:wrap">'
-  +b("postcard","Postcard","4×6 · $1.50 each")+b("selfmailer","Self-mailer","Folded, with your photos · $2.50 each")+'</div></div>';
+  +b("postcard","Postcard","4×6 · $1.50 each")+b("selfmailer","Self-mailer","Folded, with your photos · $2.50 each")
+  +b("both","Both","Self-mailer for your best regulars, postcard for everyone else")+'</div>'
+  +(p==="both"?ctMcBothTabs():"")+'</div>';
+}
+// Under "Both": look at each piece, labelled with who gets it.
+function ctMcBothTabs(){
+ var v=ctMcView();
+ var t=function(k,who,what){var on=v===k;return '<button type="button" aria-pressed="'+on+'" onclick="ctMcShow(\''+k+'\')" style="padding:6px 12px;border-radius:999px;cursor:pointer;font:inherit;font-size:12.5px;color:#0F1115;border:1px solid '+(on?'#0F1115':'#E7E8EB')+';background:'+(on?'#0F1115':'#fff')+';'+(on?'color:#fff':'')+'">'+who+': <b>'+what+'</b></button>';};
+ return '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+t("selfmailer","Best regulars","Self-mailer $2.50")+t("postcard","Everyone else","Postcard $1.50")+'</div>';
 }
 function ctMcSet(p){
- try{localStorage.setItem("ct_mail_piece",p==="selfmailer"?"selfmailer":"postcard");}catch(e){}
+ p=p==="selfmailer"||p==="both"?p:"postcard";
+ try{localStorage.setItem("ct_mail_piece",p);}catch(e){}
  ctamDraw();
- if(typeof ctToast==="function")ctToast(p==="selfmailer"?"Saved. We'll mail your self-mailer ($2.50 each).":"Saved. We'll mail your postcard ($1.50 each).","success");
+ if(typeof ctToast==="function")ctToast(p==="both"?"Saved. Your best regulars get the self-mailer ($2.50), everyone else the postcard ($1.50).":p==="selfmailer"?"Saved. We'll mail your self-mailer ($2.50 each).":"Saved. We'll mail your postcard ($1.50 each).","success");
 }
 /*ct-mail-flip*/
 var CTMC={back:false};
@@ -5934,8 +5948,8 @@ function ctamDraw(){
  var ok=localStorage.getItem(ctamOkKey());
  var ps=ctamPhotos();
  var sideBtn=function(k,t){return '<button class="btn '+(CTAM.side===k?'btn-gold':'btn-ghost')+'" style="padding:6px 12px;font-size:12.5px" onclick="CTAM.side=\''+k+'\';ctamDraw()">'+t+'</button>';};
- el.innerHTML=ctamCard(head+(ok?'<span style="font-size:11px;font-weight:700;background:#DCFCE7;color:#15803D;padding:3px 9px;border-radius:99px">Ready</span>':"")+(ctMcPiece()==="postcard"?"":'<span style="margin-left:auto;display:flex;gap:6px">'+sideBtn("outside","Outside")+sideBtn("inside","Inside")+'</span>')+'</div>'
-  +ctamConfirmBox()+ctMcChoice()+(ctMcPiece()==="postcard"?ctMcPostcardView():'<div class="ctam-stage" id="ctamStage" ondblclick="ctMcFlipMailer()" title="Double-click to flip" style="cursor:pointer;user-select:none;-webkit-user-select:none"><div class="ctam-scaler" id="ctamScaler">'+ctamRenderCat(CTAM.side)+'</div></div>')
+ el.innerHTML=ctamCard(head+(ok?'<span style="font-size:11px;font-weight:700;background:#DCFCE7;color:#15803D;padding:3px 9px;border-radius:99px">Ready</span>':"")+(ctMcView()==="postcard"?"":'<span style="margin-left:auto;display:flex;gap:6px">'+sideBtn("outside","Outside")+sideBtn("inside","Inside")+'</span>')+'</div>'
+  +ctamConfirmBox()+ctMcChoice()+(ctMcView()==="postcard"?ctMcPostcardView():'<div class="ctam-stage" id="ctamStage" ondblclick="ctMcFlipMailer()" title="Double-click to flip" style="cursor:pointer;user-select:none;-webkit-user-select:none"><div class="ctam-scaler" id="ctamScaler">'+ctamRenderCat(CTAM.side)+'</div></div>')
   +'<div style="font-size:12.5px;color:#0F1115;margin-top:8px">Made from '+ctamMadeFrom()+'. The customer, visits and QR code are samples; real mail uses your real regulars and your offers.'+(ps.length>1?' <a href="#" onclick="CTAM.coverIdx++;ctamDraw();return false" style="color:#0F1115;font-weight:700">Use a different cover photo</a>':"")+'</div>'
   +(ps.length?ctamIgOffer():"")+ctamSiteLinks()+(ok?'<div style="margin-top:10px;font-size:13px;color:#15803D;font-weight:700">✓ Your mailer is ready. We\'ll use this design when you mail your drifting regulars.</div>'
       :(CTAM.unconfirmed?'':ps.length?'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px"><button class="btn btn-gold" onclick="ctamApprove()">Looks good, use my photos</button><span style="font-size:12px;color:#0F1115">By tapping, you confirm you own these photos and logo or have the right to use them in printed mail.</span></div>'
