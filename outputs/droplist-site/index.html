@@ -5916,6 +5916,17 @@ function ctamConfirmBox(){
 }
 function ctamRetry(){CTAM.scan=null;CTAM.err="";try{localStorage.removeItem("ct_am_scan_"+CTAM.site);}catch(e){}ctAutoMailerLoad();}
 function ctamApprove(){try{localStorage.setItem(ctamOkKey(),new Date().toISOString());}catch(e){}ctamDraw();}
+/*ct-scan-err-words*/
+function ctamScanErr(d){
+ var code=String((d&&d.code)||""),msg=String((d&&d.error)||"");
+ if(code==="blocked_host")return "We couldn't find that website. Check the address for typos, like yourbusiness.com.";
+ if(code==="bad_url"&&/isn't allowed/i.test(msg))return "That address can't be used. Enter just your website, like yourbusiness.com.";
+ if(code==="bad_url")return "That doesn't look like a website address. Try something like yourbusiness.com.";
+ if(code==="not_html")return "That address isn't a web page. Enter your website's home page, like yourbusiness.com.";
+ if(code==="redirects")return "That website keeps sending us somewhere else. Try its main address, like yourbusiness.com.";
+ if(code==="timeout")return "That website took too long to answer. Try again in a minute.";
+ return msg||"We couldn't read your website.";
+}
 async function ctAutoMailerLoad(){
  var site=ctWebNorm(CTAM.unconfirmed||(typeof bizLock!=="undefined"&&bizLock&&bizLock.website)||CTAM.site||"");
  if(CTAM.unconfirmed&&ctWebNorm(CTAM.unconfirmed)===ctamSavedSite())CTAM.unconfirmed=null; // saved (e.g. after the code)
@@ -5930,7 +5941,7 @@ async function ctAutoMailerLoad(){
    var r=await fetch(FN+"/site-brand-scan",{method:"POST",headers:Object.assign({"Content-Type":"application/json"},tok&&!DEMO?{Authorization:"Bearer "+tok}:{}),body:JSON.stringify({url:site})});
    var d=await r.json().catch(function(){return {};});
    if(d&&d.ok){CTAM.scan=d;try{localStorage.setItem("ct_am_scan_"+site,JSON.stringify({t:Date.now(),d:d}));}catch(e){}}
-   else CTAM.err=(d&&d.error)||"We couldn't read your website.";
+   else CTAM.err=ctamScanErr(d);
   }catch(e){CTAM.err="We couldn't read your website.";}
   CTAM.busy=false;
  }

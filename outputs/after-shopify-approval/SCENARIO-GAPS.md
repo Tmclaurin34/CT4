@@ -29,6 +29,8 @@ Result: 13 pass, 8 pass with caveats, 1 fails.
 
 18. **Businesses with more than one location.** Save each sale's location, pick each customer's home location (most visits, recent visits counting more → check-in QR → nearest to their address → else list every location), and mail and text from that location. Offers work everywhere, and win-back timing covers all locations. **Never send a customer to a location in another area:** someone who uses one location only hears about that one. Full plan: `MULTI-LOCATION-PLAN.md`.
 
+19. **Website reader wording** (`site-brand-scan`): a typo or an unregistered address returns "That website address isn't allowed." The preview card already rewords it (`site-patches/website_error_wording_patch.py`); make the server say "We couldn't find that website" too, so every screen matches.
+
 ## Known and acceptable for now
 - **Shopify `customers/data_request`:** support gets an email with SQL to run by hand (30-day deadline).
 - **Old unsubscribe links:** links sent before the per-business change opt the person out of every business (deliberate).
