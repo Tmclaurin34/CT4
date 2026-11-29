@@ -27,6 +27,8 @@ Result: 13 pass, 8 pass with caveats, 1 fails.
 16. **Square: a customer attached only to the payment is missed** (the sale is treated as anonymous). Fall back to `order.tenders[].customer_id`. Proven in the Square sandbox.
 17. **Square: fully refunded sales still count as a visit and full spend.** Use the net amount (`return_amounts`), and mark fully refunded orders as void. Proven in the Square sandbox.
 
+18. **Businesses with more than one location.** Save each sale's location, pick each customer's home location (most visits, recent visits counting more → check-in QR → nearest to their address → else list every location), and mail and text from that location. Offers work everywhere, and win-back timing covers all locations. **Never send a customer to a location in another area:** someone who uses one location only hears about that one. Full plan: `MULTI-LOCATION-PLAN.md`.
+
 ## Known and acceptable for now
 - **Shopify `customers/data_request`:** support gets an email with SQL to run by hand (30-day deadline).
 - **Old unsubscribe links:** links sent before the per-business change opt the person out of every business (deliberate).
