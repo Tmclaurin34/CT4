@@ -172,10 +172,10 @@ function model(t,planPick){
     var extra=Math.max(0,L.length*(rate-BASE)+low.length*Math.max(0,lowRate-BASE));
     var pcs=Math.round(n*.4),pcx=Math.max(0,pcs-pl.pc)*1.5;
     var giftsOK=.1*avgW*.5>=7.99,gift=giftsOK?Math.round(n*.1)*7.99:0;
-    var cred=credit?back*.55*credit:0;
+    var cred=credit?Math.round(back*.55*credit):0;
     var txt=Math.round(b.c*.3)+Math.round(n*2.5),tx=pl.tx?Math.max(0,txt-pl.tx)*.05:0;
     var billExtra=pcx+gift+tx;
-    return {k:k,who:who,n:n,back:back,extra:Math.round(extra),bill:r5(billExtra),cred:Math.round(cred),budget:r5(billExtra+cred),profit:Math.max(0,Math.round(extra*avgW-billExtra-cred)),txt:txt,pcs:pcs,pcx:pcx,tx:tx,gift:gift,giftsOK:giftsOK};
+    return {k:k,who:who,n:n,back:back,extra:Math.round(extra),bill:Math.round(billExtra*100)/100,cred:cred,budget:r5(Math.round(billExtra*100)/100+cred),profit:Math.max(0,Math.round(extra*avgW-billExtra-cred)),txt:txt,pcs:pcs,pcx:pcx,tx:tx,gift:gift,giftsOK:giftsOK};
   }
   var top=elig.slice(0,Math.max(1,Math.round(elig.length*.2)));
   return {b:b,plan:plan,recPlan:recPlan,regulars:regulars,pl:pl,A:A,credit:credit,minS:minS,D:drift.length,W:elig.length,healthy:healthy,orders:Math.round(b.c*7.9),
@@ -199,7 +199,7 @@ function render(){
   var app=document.getElementById("app"),t=state.type,M=model(t,state.plan),h="";
   if(state.step===0){
     h=steps()+'<h1 style="font-size:38px;line-height:1.15">What kind of business<br>do you run?</h1>'+
-      '<p class="lead">We use it to size your offers and your budget. That\'s the only question.</p>'+
+      '<p class="lead">We use it to size your offers. That\'s the only question.</p>'+
       '<div class="tabs">'+Object.keys(BIZ).map(function(k){return '<button class="tab '+(k===t?"on":"")+'" data-t="'+esc(k)+'">'+esc(k)+'</button>';}).join("")+'</div>'+
       '<div style="margin-top:30px"><button class="pill-btn go" data-go="1">Continue</button></div>'+
       '<div class="works"><span>Works with</span><img src="https://cdn.simpleicons.org/square" alt="Square"><img src="https://cdn.simpleicons.org/shopify" alt="Shopify"><img src="https://cdn.simpleicons.org/stripe" alt="Stripe"><img src="/logos/clover.png" alt="Clover" style="object-fit:contain"><img src="/logos/mindbody.svg" alt="Mindbody" style="object-fit:contain"><span>or a CSV</span></div>';
@@ -237,23 +237,23 @@ function render(){
           '</div><div class="amt" style="white-space:nowrap">'+money(PLANS[k].p)+'<small>/mo</small></div></div>';
       }).join("")+'</div>'+
       '<div class="note">'+(state.pos==="Shopify"?"You\'ll approve this plan in Shopify. It's billed through your Shopify bill.":"Billed monthly after your 30-day free trial. Change or cancel anytime.")+'</div>'+
-      '<div style="margin-top:22px"><button class="pill-btn go" data-go="4">Next: your budget</button></div><button class="back" data-go="2">← Back</button>';
+      '<div style="margin-top:22px"><button class="pill-btn go" data-go="4">Next: who to win back</button></div><button class="back" data-go="2">← Back</button>';
   }
   if(state.step===4){
     var o=M.O[state.sel]||M.O[1];
     h=steps()+'<h1 style="font-size:34px;line-height:1.15">Your win-back plan is ready</h1>'+
-      '<p class="lead">On the '+M.plan+' plan ('+money(M.pl.p)+'/mo). Now pick a monthly win-back budget.</p>'+
+      '<p class="lead">On the '+M.plan+' plan ('+money(M.pl.p)+'/mo). Now pick how many slipping customers to win back.</p>'+
       '<div class="hand" aria-hidden="true">we suggest this one<svg viewBox="0 0 46 34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6c10 2 24 4 30 16"/><path d="M27 19l7 4 3-8"/></svg></div>'+
-      '<div class="panel" style="margin-top:6px">'+M.O.map(function(x,i){if(!x)return "";return '<div class="opt '+(i===state.sel?"on":"")+'" data-sel="'+i+'"><div><h3>'+x.k+(i===1?' <span class="tag t-b" style="vertical-align:2px">Suggested</span>':'')+'</h3><small>'+x.who+' · '+x.n+'</small></div><div class="amt">'+money(x.budget)+'<small>/mo</small></div></div>';}).join("")+
+      '<div class="panel" style="margin-top:6px">'+M.O.map(function(x,i){if(!x)return "";return '<div class="opt '+(i===state.sel?"on":"")+'" data-sel="'+i+'"><div><h3>'+x.k+(i===1?' <span class="tag t-b" style="vertical-align:2px">Suggested</span>':'')+'</h3><small>'+x.who+' · '+x.n+'</small><small style="display:block;margin-top:3px">'+(x.cred>0?'about '+money(x.cred)+' in discounts at your register, only when they come back':'no discounts, a friendly message instead')+'</small></div><div class="amt" style="text-align:right">+'+money(x.bill)+'<small>/mo</small><small style="display:block;font-size:11.5px">to Clicktide</small></div></div>';}).join("")+
       '<div class="res"><span style="font-size:13px">Expected each month</span><b>About '+o.back+' customers back · about '+money(o.profit)+' extra profit</b><span style="font-size:12px">Counts only customers who likely wouldn\'t have come back on their own.</span></div>'+
       '<div class="ln"><span>Offer</span><span>'+(M.credit?money(M.credit)+" off "+money(M.minS)+"+":"A friendly message (tickets too small for a credit)")+'</span></div>'+
       '<div class="ln"><span>Texts</span><span>'+o.txt.toLocaleString()+" of "+M.pl.tx.toLocaleString()+" included"+(o.tx>0?" · "+money(o.tx)+" extra":"")+'</span></div>'+
       '<div class="ln"><span>Postcards</span><span>'+o.pcs+" · "+(o.pcx>0?money(o.pcx)+" extra":"covered by your plan")+'</span></div>'+
       '<div class="ln"><span>Mailed gifts</span><span>'+(o.giftsOK?money(o.gift)+" for top customers":"Not yet, until results justify it")+'</span></div>'+
-      '<div class="ln" style="font-weight:600"><span style="color:var(--ink)">You pay Clicktide</span><span>'+money(M.pl.p+o.bill)+'/mo</span></div>'+
-      '<div class="ln"><span>Credit given at checkout</span><span>about '+money(o.cred)+', only when they come back</span></div></div>'+
+      '<div class="ln" style="font-weight:600"><span style="color:var(--ink)">You pay Clicktide</span><span>'+money(M.pl.p)+' plan + '+money(o.bill)+' = '+money(M.pl.p+o.bill)+'/mo</span></div>'+
+      '<div class="ln"><span>Discounts at your register</span><span>'+(o.cred>0?'about '+money(o.cred)+', only when they come back (not paid to Clicktide)':'none')+'</span></div></div>'+
       '<div style="margin-top:26px"><button class="pill-btn go" id="start">Start my win-back plan</button></div>'+
-      '<div class="note" id="startnote">Nothing is sent until you start. You can change the plan or budget any time.</div><button class="back" data-go="3">← Back</button>';
+      '<div class="note" id="startnote">Nothing is sent until you start. You can change any of this any time.</div><button class="back" data-go="3">← Back</button>';
   }
   app.innerHTML=h;
 }
