@@ -36,6 +36,21 @@ Result: 13 pass, 8 pass with caveats, 1 fails.
     - Count only scans that actually reached a website.
     - Make the limit message friendlier: "You've tried 5 websites this hour. Try again at 3:15pm, or sign up to keep going."
 
+21. **Track every cost automatically, per business.** Today the costs are unit price × expected usage (`outputs/pricing/clicktide-cost-model.xlsx`). Record what each paid call really costs:
+    - **New `cost_ledger` table** (server-only): business, service, units, estimated $ and time.
+    - **Write to it from every paid call:**
+      - campaign-runner: email (Resend), text (Twilio segments), postcard (Lob).
+      - support-chat: Maya tokens.
+      - site-brand-scan: website reads, including demo and prospect reads.
+      - instagram-connect: imports.
+      - ai-proxy, ai-email-writer, ai-suggest-campaigns: tokens.
+      - photo-enhance: Cloudinary.
+      - gift-address / validate-address: Google checks.
+      - a2p-register: texting registration fees.
+    - **Back office "Cost vs. revenue" per business:** monthly cost, plan price, margin, flagged when a business costs more than it pays.
+    - **Feed the real numbers back into the spreadsheet** to set prices.
+    - **Quick win:** move ai-proxy ("Write with AI") from Claude Haiku 4.5 to Haiku 5.5, about 90% cheaper per draft.
+
 ## Known and acceptable for now
 - **Shopify `customers/data_request`:** support gets an email with SQL to run by hand (30-day deadline).
 - **Old unsubscribe links:** links sent before the per-business change opt the person out of every business (deliberate).
