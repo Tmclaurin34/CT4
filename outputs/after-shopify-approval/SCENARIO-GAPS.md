@@ -61,6 +61,10 @@ Result: 13 pass, 8 pass with caveats, 1 fails.
     - **Billing policy and Terms**, if they name prices.
     - **Existing Scale subscribers, if any:** move them to $349 (it's a price cut).
 
+23. **Switch on the win-back autopilot.** The database side is installed but not running; the dashboard side is on the preview only.
+    - Runbook: `outputs/winback-autopilot/RUNBOOK.md`.
+    - Steps: a few days in test mode, then the hourly cron at :45, reminder and "needs attention" emails, publish `site-patches/autopilot_strip_patch.py`, update Maya.
+
 ## Known and acceptable for now
 - **Shopify `customers/data_request`:** support gets an email with SQL to run by hand (30-day deadline).
 - **Old unsubscribe links:** links sent before the per-business change opt the person out of every business (deliberate).
