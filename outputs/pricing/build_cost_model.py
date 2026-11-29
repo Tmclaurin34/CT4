@@ -192,6 +192,108 @@ for i, col in enumerate("FGH"):
     c.font, c.number_format = BLK, '0.0'
 widths(p, {"A": 52, "B": 13, "C": 11, "D": 11, "E": 11, "F": 13, "G": 13, "H": 13, "I": 70})
 
+# ---------------- Realistic vs worst case ----------------
+rc = wb.create_sheet("Realistic vs worst case")
+rc["A1"] = "Realistic case next to the worst case (blue = editable assumption, yellow = the ones that move the answer most)"
+rc["A1"].font = Font(name=F, bold=True, size=13)
+rc["A2"] = "Worst case = 'Per business per month' (every included text used, set-up spread over 12 months, no sign-up cost). Realistic = Claude's estimate, 2026-11-29; replace with real data when it comes in."
+rc["A2"].font = Font(name=F, italic=True, color="646A73")
+header(rc, 4, ["Assumption", "Value", "Why"])
+ASSUME = [
+    ("Share of included texts a business actually uses", 0.40, PCT, True, "Win-backs only text slipping regulars; most businesses won't hit 1,500 / 5,000 a month."),
+    ("Customer replies + STOP texts, as a share of sent texts", 0.05, PCT, False, "Same 5% as the worst case."),
+    ("Months a business stays (average)", 24, NUM, True, "About 4% cancel each month. Shorter stays make set-up and sign-up costs heavier."),
+    ("Cost to sign up one business (ads, prospect postcards, free trial)", 150, USD, True, "Estimate; spread over the months a business stays."),
+    ("Plan mix: share of businesses on Local", 0.30, PCT, False, ""),
+    ("Plan mix: share on Growth", 0.50, PCT, False, ""),
+    ("Plan mix: share on Scale", 0.20, PCT, False, "The three shares should add up to 100%."),
+]
+A = {}
+r = 5
+for name, val, fmt, key, why in ASSUME:
+    rc.cell(row=r, column=1, value=name).font = BLK
+    c = rc.cell(row=r, column=2, value=val)
+    c.font, c.number_format = BLUE, fmt
+    if key:
+        c.fill = KEY
+    rc.cell(row=r, column=3, value=why).font = Font(name=F, color="646A73")
+    for col in range(1, 4):
+        rc.cell(row=r, column=col).border = BOX
+    A[len(A)] = f"$B${r}"
+    r += 1
+USE, REPLY, LIFE, CAC, MIXL, MIXG, MIXS = (A[i] for i in range(7))
+rc.cell(row=r, column=1, value="Plan mix total (should be 100%)").font = Font(name=F, color="646A73")
+c = rc.cell(row=r, column=2, value=f"={MIXL}+{MIXG}+{MIXS}")
+c.font, c.number_format = BLK, PCT
+
+KROW = {key: 7 + i for i, (_, key, *_) in enumerate(LINES)}
+PB = "'Per business per month'!"
+TXT_ONCE = once + 2  # one-time texting registration row on that sheet
+t0 = r + 2
+header(rc, t0, ["Per business per month", "", "Local", "Growth", "Scale"])
+ROWS = [
+    ("Price", lambda pc, col: f"={PB}{pc}5", USD),
+    ("Worst case: our cost", lambda pc, col: f"={PB}{col}{tc}", USD),
+    ("Worst case: margin", None, PCT),
+    ("Texts sent (realistic)", lambda pc, col: f"={PB}{pc}{KROW['sms']}*{USE}", NUM),
+    ("Realistic: our cost (vendors)", None, USD),
+    ("Realistic: margin before sign-up cost", None, PCT),
+    ("Sign-up cost spread monthly", lambda pc, col: f"={CAC}/{LIFE}", USD),
+    ("Realistic: profit after sign-up cost", None, USD),
+    ("Realistic: margin after sign-up cost", None, PCT),
+]
+R = {}
+for i, (name, _, _) in enumerate(ROWS):
+    R[name] = t0 + 1 + i
+for i, (name, fn, fmt) in enumerate(ROWS):
+    rr = t0 + 1 + i
+    bold = "margin" in name or "profit" in name
+    rc.cell(row=rr, column=1, value=name).font = BOLD if bold else BLK
+    for j, (pc, col, out) in enumerate(zip("CDE", "FGH", "CDE")):
+        if fn:
+            f = fn(pc, col)
+        elif name == "Worst case: margin":
+            f = f"=IF({out}{R['Price']}=0,0,({out}{R['Price']}-{out}{R['Worst case: our cost']})/{out}{R['Price']})"
+        elif name == "Realistic: our cost (vendors)":
+            # worst-case cost, minus worst-case texts, replies and 12-month set-up share, plus realistic ones
+            f = (f"={out}{R['Worst case: our cost']}-{PB}{col}{KROW['sms']}-{PB}{col}{KROW['sms_in']}-{PB}{col}{KROW['tendlc_spread']}"
+                 f"+{out}{R['Texts sent (realistic)']}*{UC('sms')}+{out}{R['Texts sent (realistic)']}*{REPLY}*{UC('sms_in')}"
+                 f"+{PB}{col}{TXT_ONCE}/{LIFE}")
+        elif name == "Realistic: margin before sign-up cost":
+            f = f"=IF({out}{R['Price']}=0,0,({out}{R['Price']}-{out}{R['Realistic: our cost (vendors)']})/{out}{R['Price']})"
+        elif name == "Realistic: profit after sign-up cost":
+            f = f"={out}{R['Price']}-{out}{R['Realistic: our cost (vendors)']}-{out}{R['Sign-up cost spread monthly']}"
+        else:
+            f = f"=IF({out}{R['Price']}=0,0,{out}{R['Realistic: profit after sign-up cost']}/{out}{R['Price']})"
+        c = rc.cell(row=rr, column=3 + j, value=f)
+        c.font, c.number_format = (BOLD if bold else BLK), fmt
+        if bold:
+            c.fill = TOT
+    for col in range(1, 6):
+        rc.cell(row=rr, column=col).border = BOX
+
+m0 = t0 + len(ROWS) + 2
+header(rc, m0, ["With the plan mix above", "", "Monthly revenue", "Monthly profit (realistic)", "Monthly profit (worst case)"])
+MIX = f"{MIXL},{MIXG},{MIXS}"
+avgp = f"({MIXL}*C{R['Price']}+{MIXG}*D{R['Price']}+{MIXS}*E{R['Price']})"
+avgr = f"({MIXL}*C{R['Realistic: profit after sign-up cost']}+{MIXG}*D{R['Realistic: profit after sign-up cost']}+{MIXS}*E{R['Realistic: profit after sign-up cost']})"
+avgw = (f"({MIXL}*(C{R['Price']}-C{R['Worst case: our cost']})+{MIXG}*(D{R['Price']}-D{R['Worst case: our cost']})"
+        f"+{MIXS}*(E{R['Price']}-E{R['Worst case: our cost']}))")
+FIXSH, FIXT = "'Fixed monthly'!$C$14", "'Fixed monthly'!$C$13"
+for i, nb in enumerate((10, 25, 50, 100, 200)):
+    rr = m0 + 1 + i
+    c = rc.cell(row=rr, column=1, value=nb)
+    c.font, c.number_format = BLUE, '#,##0" businesses"'
+    # per-business profits include a fixed share sized for the Fixed monthly sheet's count; add it back, then take the real fixed total once
+    for j, f in enumerate((f"=A{rr}*{avgp}", f"=A{rr}*({avgr}+{FIXSH})-{FIXT}", f"=A{rr}*({avgw}+{FIXSH})-{FIXT}")):
+        c = rc.cell(row=rr, column=3 + j, value=f)
+        c.font, c.number_format = (BOLD if j == 1 else BLK), '$#,##0;($#,##0);-'
+    for col in range(1, 6):
+        rc.cell(row=rr, column=col).border = BOX
+note = m0 + 7
+rc.cell(row=note, column=1, value="Subscriptions only: postcard and gift profit would come on top. Not counted: the owner's own time and support, refunds, taxes.").font = Font(name=F, italic=True, color="646A73")
+widths(rc, {"A": 62, "B": 12, "C": 18, "D": 24, "E": 26})
+
 # ---------------- Fixed monthly ----------------
 fx = wb.create_sheet("Fixed monthly")
 fx["A1"] = "Fixed monthly costs (paid whether we have 1 business or 100)"
@@ -381,6 +483,7 @@ NOTES = [
     "2. 'Results & ROI' shows what a business gets back, spends, and what Clicktide makes; change the business type columns (blue).",
     "3. 'Per business per month' shows cost, profit and margin per plan; 'Fixed monthly' spreads overhead over the number of paying businesses (yellow cell).",
     "4. 'Unit costs' marks each price Confirmed or Estimate. Check the estimates before final pricing.",
+    "5. 'Realistic vs worst case' puts a realistic estimate (40% of texts used, 2-year stay, $150 to sign a business up) next to the worst case; change the yellow cells.",
     "Prices used: Local $79, Growth $199, Scale $349 (changed from $449 on 2026-11-29).",
     "Biggest swing factors",
     "- Texts: included texts plus each business's own texting registration ($10/mo plus $61 once) are the largest cost on Growth and Scale.",
@@ -391,9 +494,9 @@ NOTES = [
 ]
 for i, t in enumerate(NOTES, 1):
     c = n.cell(row=i, column=1, value=t)
-    c.font = BOLD if not t[:1] in "123-C" or t in ("How to use this",) else BLK
+    c.font = BOLD if not t[:1] in "12345-C" or t in ("How to use this",) else BLK
 n.column_dimensions["A"].width = 140
-ORDER = ["Read me", "Results & ROI", "Per business per month", "Unit costs", "Fixed monthly", "Paid by the business"]
+ORDER = ["Read me", "Results & ROI", "Per business per month", "Realistic vs worst case", "Unit costs", "Fixed monthly", "Paid by the business"]
 wb._sheets = [wb[n] for n in ORDER]
 wb.active = 0
 for ws in wb.worksheets:
