@@ -1,0 +1,159 @@
+{
+ "location": "LCSF2EARHVR8J",
+ "cases": [
+  {
+   "key": "regular-Ava",
+   "expect": "1 customer, 3 visits, $90",
+   "customer": "DRMP98P0365V76C807SEBVGWWW",
+   "orders": [
+    "NH9PzrowCEswqpLb3l7AS7eWoFEZY",
+    "7oSxWqpiPVhmWPlpL3qAn1BOoIJZY",
+    "Jx10H0kw5VzeRglJDBYubM1hWMKZY"
+   ],
+   "visits": 3,
+   "spent": 90,
+   "email": "ava.sq@scenario.example"
+  },
+  {
+   "key": "regular-Ben",
+   "expect": "1 customer, 2 visits, $55",
+   "customer": "H1VMKGC0MVPBX8BS8GGRCFTJJG",
+   "orders": [
+    "plJL6kaBc5A60aqAuagcV5ecYLbZY",
+    "fY5fNhEB3t6Z5yDkr0tTTg6Db0UZY"
+   ],
+   "visits": 2,
+   "spent": 55,
+   "email": "ben.sq@scenario.example"
+  },
+  {
+   "key": "regular-Cara",
+   "expect": "1 customer, 1 visits, $25",
+   "customer": "548CC2E48Z6PNAVQVPMJDDP0KC",
+   "orders": [
+    "Lyxws5WtpP7efqpWgMcsXP9OMlfZY"
+   ],
+   "visits": 1,
+   "spent": 25,
+   "email": "cara.sq@scenario.example"
+  },
+  {
+   "key": "regular-Dev",
+   "expect": "1 customer, 2 visits, $55",
+   "customer": "CV7S0SCY6QN24F1YHV53V3FFKR",
+   "orders": [
+    "v8jTS8PokpEM7j7g5qe2HePOixdZY",
+    "ZVRd4ixwUBOchR4qSnnagqvLcQQZY"
+   ],
+   "visits": 2,
+   "spent": 55,
+   "email": "dev.sq@scenario.example"
+  },
+  {
+   "key": "regular-Eli",
+   "expect": "1 customer, 3 visits, $90",
+   "customer": "1Q2ZNQ7GS2TE1Z5D64SWFRPS7C",
+   "orders": [
+    "Lar9thb5w7yhXotaU5O2q1K6CrIZY",
+    "3Q3PjRKQph4DHMRO7D6coR5tiSGZY",
+    "DIaGuq1iSxNEIBlgwyIPa4VXp6RZY"
+   ],
+   "visits": 3,
+   "spent": 90,
+   "email": "eli.sq@scenario.example"
+  },
+  {
+   "key": "phone-only",
+   "expect": "matched by phone, 1 visit, $18",
+   "customer": "PP6YSD0MXJSQXHTY6RGQJZJ87R",
+   "orders": [
+    "tRw6D3gdmHwk5Fx0KexR96JGdveZY"
+   ],
+   "visits": 1,
+   "spent": 18,
+   "phone": "2125551199"
+  },
+  {
+   "key": "email-uppercase",
+   "expect": "email normalised to lowercase, 1 visit",
+   "customer": "NN7V47XYSGMV94VHB7DEERBZC4",
+   "orders": [
+    "70A1Qxmrtd4w5DdEOyiB60ef48ZZY"
+   ],
+   "visits": 1,
+   "spent": 22,
+   "email": "uma.upper@scenario.example"
+  },
+  {
+   "key": "with-address",
+   "expect": "mailing address captured",
+   "customer": "NH4STSW363ZR59XKVFJGPBFKJW",
+   "orders": [
+    "1VkoRXvvzNiKmMHjHGHFlXvfOeTZY"
+   ],
+   "visits": 1,
+   "spent": 30,
+   "email": "addie.sq@scenario.example",
+   "address": true
+  },
+  {
+   "key": "customer-on-payment-only",
+   "expect": "QUESTION: customer attached to the payment but not the order",
+   "customer": "00KY17ECSXF2DFX105MRD3DTMR",
+   "orders": [
+    "9lyQt8Lt92Wki5p5S8xir0grqh9YY"
+   ],
+   "visits": 1,
+   "spent": 27,
+   "email": "paula.sq@scenario.example"
+  },
+  {
+   "key": "walk-in-card",
+   "expect": "anonymous (no customer) -> counted as walk-in, no customer created",
+   "orders": [
+    "NjbDbgGcqrVNkGO1MXuVzAMoZpTZY"
+   ]
+  },
+  {
+   "key": "walk-in-cash",
+   "expect": "anonymous cash sale",
+   "orders": [
+    "1hARqGAJaHfZHfrwYQOJVFUoRpUZY"
+   ]
+  },
+  {
+   "key": "full-refund",
+   "expect": "QUESTION: fully refunded sale - should NOT count as a visit or $40",
+   "customer": "T06GEFT9FNTJX0TFEP42TWSN2M",
+   "orders": [
+    "7Igk2ZfJfWC6MlTaOK91XHoJzPQZY"
+   ],
+   "visits": 0,
+   "spent": 0,
+   "email": "rita.sq@scenario.example"
+  },
+  {
+   "key": "unpaid-open-order",
+   "expect": "not completed -> ignored",
+   "customer": "GEC5QMV5W8M4TA61JWHEZY8DVG",
+   "orders": [
+    "bWBXbpXKkn2QD0o5pIfgTh7WJ4IZY"
+   ],
+   "visits": 0,
+   "spent": 0,
+   "email": "otto.sq@scenario.example"
+  },
+  {
+   "key": "duplicate-square-profiles",
+   "expect": "two Square profiles, same person -> ONE Clicktide customer with 2 visits",
+   "customer": "3ZAGV43JABAK02EJQZDYS825XM",
+   "orders": [
+    "bCnd0kgu2x9bdk9Ga2wHfsIva9TZY",
+    "lhQR1pcIOFJkAX9u7MxVT847QYEZY"
+   ],
+   "visits": 2,
+   "spent": 41,
+   "email": "dana.dupe@scenario.example"
+  }
+ ]
+}

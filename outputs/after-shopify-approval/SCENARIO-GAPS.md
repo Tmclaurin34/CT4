@@ -1,0 +1,35 @@
+# Customer-info scenario test (2026-11-29): gaps to fix after the Shopify review
+
+Owner decision: wait until Shopify approves. Checked against the live database and code (no sends).
+Result: 13 pass, 8 pass with caveats, 1 fails.
+
+## Fix after approval (in this order)
+1. **Lapsed businesses keep syncing.** platform-sync only skips free-audit users with no live subscription (`platform-sync/index.ts` ~1427-1450; the sync filter is `is_active=eq.true` only). A business that cancels or lets its trial lapse keeps pulling customer names, emails and phones every hour. Fix: skip a business unless its status is active, trialing or past_due, the same rule as the audit check.
+2. **Shopify installs save no sign-up agreement.** Store `bcf3570f` (installed 2026-11-27) has no `legal_terms_accepted_at`. Website sign-ups since 2026-06-08 all have it. Fix: show and record the agreement (including the photo consent) on the first open from Shopify. This touches shopify-app / shopify-sso, which is the REVIEW FREEZE.
+3. **Clover access isn't revoked on disconnect.** `revokeIfUnshared` (`platform-sync/index.ts` ~704-731) has Square, Stripe and Shopify branches only; the local token is still wiped. Revoke failures are only logged, `revoked_at` is stamped anyway, and nothing retries.
+4. **No owner button to delete one customer.** Needed for privacy requests. Cascades are already in place, but `alerts`, `survey_responses` and `shipments` have no foreign key, so their rows could be left behind.
+5. **Staff view log fails open.** `backoffice.html` `logView` catches the error and still shows the data. Fix: refuse to show the tab when logging fails.
+6. **The "First visit" trigger wording would also hit regulars.** campaign-runner ~475 matches `first (purchase|visit|...)` and sends on `visits >= 1 && postActivation`, so it repeats every cooldown. No live campaign uses this wording. Fix: route it to the welcome rule, or require `visits <= 1`.
+
+7. **Rhythm: changing habits.** The interval is the median of ALL gaps, so a customer who slowed down from weekly to every 3 weeks is flagged at risk too early (R16), and one who sped up from monthly to weekly gets no early warning (R17). Weigh recent gaps more. See `outputs/scenario-tests/RESULTS.md`.
+8. **Rhythm: seasonal customers get off-season win-backs.** `seasonal_hint` is computed but campaign-runner never reads it (R15). Hold win-back until near their season, or send one "see you next season" note.
+
+9. **Deleting a customer leaves their offer code open** (`offer_codes` has no foreign key to customers or campaigns). Close or delete their codes on delete.
+10. **A name that is only spaces gives "Hi ,"** (`fillTemplate` trims after the fallback). 0 customers have this today.
+11. **Display:** the plan card can say "+$0 extra profit", and the members card still shows (with "+0 kept") when every member is active. Hide it or say "All your members are active".
+
+12. **Rhythm refresh speed at scale.** About 1.9 ms per customer, run hourly for every business inside a 110-second budget (10,000 customers = 19 s). Make the hourly refresh incremental. See `outputs/scenario-tests/ENGINE-TEST-REPORT.md`.
+13. **Refunded or cancelled Shopify orders still add to `total_spent` and `visits`** (they're correctly kept out of the visit history). This inflates worth and "Spent $X".
+14. **(Unverified) a refund sent as a negative-amount order counts as a visit.** Check whether Clover sends these.
+
+15. **Maya quotes old gift prices** (~$1.58–$24.50; the live catalog is $7.99–$27.99) and says texts follow the business's time zone (the engine uses the customer's). Update `support-chat` SYSTEM (MAYA-UPDATE). Better: no fixed gift prices.
+
+16. **Square: a customer attached only to the payment is missed** (the sale is treated as anonymous). Fall back to `order.tenders[].customer_id`. Proven in the Square sandbox.
+17. **Square: fully refunded sales still count as a visit and full spend.** Use the net amount (`return_amounts`), and mark fully refunded orders as void. Proven in the Square sandbox.
+
+## Known and acceptable for now
+- **Shopify `customers/data_request`:** support gets an email with SQL to run by hand (30-day deadline).
+- **Old unsubscribe links:** links sent before the per-business change opt the person out of every business (deliberate).
+- **Check-in duplicates:** a check-in from someone saved only by email creates a second customer. Today there are 0 duplicates by phone or email.
+- **Email-only messages ignore quiet hours** (by design). Transient bounces are ignored.
+- **A gift held for a missing address counts toward the 3 win-back touches.**

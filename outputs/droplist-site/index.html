@@ -5638,7 +5638,7 @@ function ctamRender(side){
   +'<div class="teaser">'+(pick.teaser?'<div class="photo" style="'+ctamPhotoCss(pick.teaser)+'"></div>':"")+'<div class="bd"><div class="eb" style="color:var(--p)">Inside: just for you</div><h3 class="hf">Your favorites, what\'s new and 3 welcome back offers</h3></div></div>'
   +'<p class="optout">Rather not get mail from us? Just let us know in person.</p><div class="label">Alex Sample<br>100 Example Ave<br>Hometown, NY 10000</div><div class="smp" style="left:auto;right:18px">Sample address</div></div>'
   +'<div class="pn cover">'+(pick.cover?'<div class="photo" style="height:470px;'+ctamPhotoCss(pick.cover)+'"></div><div class="fade"></div>':'<div style="height:470px;background:linear-gradient(135deg,var(--p),var(--d))"></div>')
-  +'<div class="lg">'+logo+'</div><div class="txt"><h1 class="hf">'+T.head+'</h1><p>'+T.lede+'</p><span class="cta">3 offers inside</span></div><div class="smp" style="color:#fff">Sample'+(pick.cover&&host?' · photo from '+host:"")+'</div></div></div>';
+  +'<div class="lg">'+logo+'</div><div class="txt"><h1 class="hf">'+T.head+'</h1><p>'+T.lede+'</p><span class="cta">3 offers inside</span></div><div class="smp" style="color:#fff">Sample'+(pick.cover&&host?' · photo from '+(pick.cover.source==="instagram"&&sc.ig_user?'@'+ctamEsc(sc.ig_user):host):"")+'</div></div></div>';
  return '<div class="m" style="'+vars+'">'
   +'<div class="pn yours"><div class="eb" style="color:var(--p)">Your '+name+'</div><h2 class="hf">'+T.you+'</h2><p style="font-size:16px;color:#6b7280;margin:0">'+T.sub+'</p>'
   +T.stats.map(function(s){return '<div class="stat"><div class="n">'+s[0]+'</div><div><div class="t">'+s[1]+'</div><div class="s">'+s[2]+'</div></div></div>';}).join("")
@@ -5682,12 +5682,12 @@ function ctamRenderCat(side){
   +'<div class="vslabel"><div class="vsind">PRESORTED STD<br>US POSTAGE PAID</div><div class="vsto">Alex Sample<br>100 Example Ave<br>Hometown, NY 10000</div><div class="vsqrline"><span class="qrb s"></span><span>Scan for your offers.<br>Rather not get mail? Tell us in person.</span></div></div>'
   +'<div class="smp" style="color:#fff">Sample address</div></div>'
   +'<div class="pn vsfull" '+bg(0)+'><div class="vsshade top"></div><div class="vsshade"></div><div class="vsbrand">'+(logoU?'<img src="'+ctamEsc(logoU)+'" alt="">':"")+'<span>'+name+'</span></div>'
-  +'<div class="vsbot center"><div class="vsh big">'+(holiday?"It's the season<br>to shine":"We saved<br>your favorites")+'</div><div class="vscaps">Alex, exclusive offers inside</div></div><div class="smp" style="color:#fff">Sample'+(ps.length&&host?' · photo from '+host:"")+'</div></div>'
+  +'<div class="vsbot center"><div class="vsh big">'+(holiday?"It's the season<br>to shine":"We saved<br>your favorites")+'</div><div class="vscaps">Alex, exclusive offers inside</div></div><div class="smp" style="color:#fff">Sample'+(ps.length&&host?' · photos from '+(CTAM.scan&&CTAM.scan.ig_merged&&CTAM.scan.ig_user?host+' & @'+ctamEsc(CTAM.scan.ig_user):host):"")+'</div></div>'
   +'</div>';
  return '<div class="m vs" style="'+vars+'">'
   +(ph(3)?'<div class="pn vsfull" '+bg(3)+'><div class="vsshade"></div><div class="vscap">'+C.usual+' <i>Sample customer.</i></div></div>'
    :'<div class="pn vsfull" '+bg(3)+'><div class="vsnew"><div class="vseb">Your '+name+'</div><div class="vsserif">'+T.you.replace(/<[^>]+>/g," ").replace(/\s+/g," ")+'</div><div class="vsstats">'+T.stats.map(function(x){return '<div><span>'+x[0]+'</span>'+x[1]+'</div>';}).join("")+'</div><div class="vsital" style="font-size:24px;margin-top:26px">'+T.last+'</div></div><div class="smp" style="color:#fff">Sample customer data</div></div>')
-  +(ps.length>=4?'<div class="pn vsgrid"><div class="vsg">'+[4,5,6,7,0,1,2].filter(function(n){return n<ps.length;}).slice(0,4).map(function(n){return '<div class="vst" '+bg(n)+'></div>';}).join("")+'</div>'
+  +(ps.length>=4?'<div class="pn vsgrid"><div class="vsg">'+[4,5,6,7,0,1,2].filter(function(n){return n<ps.length;}).slice(0,4).map(function(n,i,a){/*ct-grid-odd*/return '<div class="vst" '+bg(n,(a.length%2&&i===a.length-1)?';grid-column:1/-1':'')+'></div>';}).join("")+'</div>'
   +'<div class="vsgt">'+C.gridT+'</div><div class="vsgs">'+C.gridSub+'</div><div class="vsfine">'+cap+'</div></div>'
   :'<div class="pn vsgrid vslist"><div class="vsgt" style="margin-top:40px">'+C.gridT+'</div><div class="vsgs">'+C.gridSub+'</div><div class="vsul">'+svc.slice(0,6).map(function(x){return ctamEsc(x.name)+(x.price?' <b>'+ctamEsc(x.price)+'</b>':"");}).concat((sc.facts||[]).map(ctamEsc)).slice(0,6).map(function(t){return '<div>'+t+'</div>';}).join("")+'</div></div>')
   +'<div class="pn vscoup">'+T.offers.map(function(o,i){return (i?'<div class="vsdiv"></div>':"")+'<div class="vsc"><div class="vsdate">'+exp+'</div><div class="vsbig">'+ctamEsc(o[0])+'</div><div class="vsw">'+ctamEsc(o[1])+'</div><div class="vsnm">'+name+'</div></div>';}).join("")
@@ -5724,12 +5724,46 @@ function ctPcPhotoFront(ph,color,logo,biz){
 
 
 /* ct-instagram */
+/*ct-ig-both*/
+// Read the connected Instagram (photos + username) without changing which source the card uses.
+async function ctamIgFetch(){
+ try{
+  var tok=(typeof S!=="undefined"&&S&&S.token)||"";
+  if(!tok||(typeof DEMO!=="undefined"&&DEMO))return null;
+  var r=await fetch(FN+"/instagram-connect",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({action:"status"})});
+  var d=await r.json().catch(function(){return {};});
+  return (d&&d.connected&&d.scan)?{username:String(d.username||"").replace(/[^A-Za-z0-9._]/g,""),scan:d.scan}:null;
+ }catch(e){return null;}
+}
+// Website scan + Instagram photos -> one scan. Website details win; photos are pooled.
+async function ctamMergeIg(){
+ var web=CTAM.scan;
+ if(!web||web.source==="instagram"||web.ig_merged)return;
+ var ig=await ctamIgFetch();if(!ig)return;
+ var wk=web.url_key||"",ik=ig.scan.url_key||"";
+ var photos=(web.photos||[]).map(function(p,i){return Object.assign({},p,{src_key:wk,src_i:i});})
+  .concat((ig.scan.photos||[]).map(function(p,i){return Object.assign({},p,{src_key:ik,src_i:i,source:"instagram"});}));
+ CTAM.scan=Object.assign({},web,{photos:photos,usable_photos:(Number(web.usable_photos)||0)+(Number(ig.scan.usable_photos)||0),
+  logo:web.logo||ig.scan.logo,ig_merged:true,ig_user:ig.username});
+}
+// The website-only version of the current scan (what gets cached).
+function ctamWebOnly(sc){
+ if(!sc||!sc.ig_merged)return sc;
+ var wk=sc.url_key||"";
+ return Object.assign({},sc,{photos:(sc.photos||[]).filter(function(p){return p.src_key===wk;}).map(function(p){var q=Object.assign({},p);delete q.src_key;delete q.src_i;return q;}),ig_merged:false,ig_user:""});
+}
+function ctamOkKey(){return "ct_am_ok_"+CTAM.site+(CTAM.scan&&CTAM.scan.ig_merged?"+ig":"");}
+function ctamMadeFrom(){
+ var site=ctamEsc(String(CTAM.site||"").replace(/^https?:\/\/(www\.)?/,""));
+ return (CTAM.scan&&CTAM.scan.ig_merged&&CTAM.scan.ig_user)?site+" + Instagram @"+ctamEsc(CTAM.scan.ig_user):site;
+}
 function ctamIgOffer(){
- if(CTAM.scan&&CTAM.scan.source==="instagram")return '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px"><span style="font-size:12.5px;color:#0F1115">Posted new photos?</span>'
-  +'<button class="btn btn-ghost" style="padding:6px 12px;font-size:12.5px" onclick="ctamIgStart()">Refresh from Instagram</button>'
+ if(CTAM.scan&&(CTAM.scan.source==="instagram"||CTAM.scan.ig_merged))return '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px"><span style="font-size:12.5px;color:#0F1115">Posted new photos?</span>'
+  +'<button class="btn btn-ghost" style="padding:6px 12px;font-size:12.5px" onclick="ctamIgStart()"><svg class="ct-ig-glyph" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:6px"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>Refresh from Instagram</button>'
   +'<a href="#" onclick="ctamIgDisconnect();return false" style="font-size:12.5px;color:#0F1115">Disconnect Instagram</a></div>';
- return '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px"><span style="font-size:12.5px;color:#0F1115">Photos on Instagram instead?</span>'
-  +'<button class="btn btn-ghost" style="padding:6px 12px;font-size:12.5px" onclick="ctamIgStart()">Connect Instagram</button></div>';
+ var withSite=!!(CTAM.site&&CTAM.scan&&CTAM.scan.source!=="instagram");
+ return '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px"><span style="font-size:12.5px;color:#0F1115">'+(withSite?'Better photos on Instagram?':'Photos on Instagram instead?')+'</span>'
+  +'<button class="btn btn-ghost" style="padding:6px 12px;font-size:12.5px" onclick="ctamIgStart()"><svg class="ct-ig-glyph" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:6px"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>'+(withSite?'Add your Instagram photos':'Connect Instagram')+'</button></div>';
 }
 async function ctamIgDisconnect(){
  if(typeof confirmModal==="function"&&!(await confirmModal({title:"Disconnect Instagram?",message:"We'll delete the photos we copied from your Instagram. You can connect again any time.",okText:"Disconnect",cancelText:"Keep it"})))return;
@@ -5737,7 +5771,7 @@ async function ctamIgDisconnect(){
   var tok=(typeof S!=="undefined"&&S&&S.token)||"";
   var r=await fetch(FN+"/instagram-connect",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({action:"disconnect"})});
   if(!r.ok)throw 0;
-  CTAM.scan=null;CTAM.site="";ctamDraw();ctToast("Instagram disconnected. We deleted the copied photos.","success");
+  var hadSite=!!(typeof bizLock!=="undefined"&&bizLock&&bizLock.website);CTAM.scan=null;CTAM.site="";if(hadSite)ctAutoMailerLoad();else ctamDraw();ctToast("Instagram disconnected. We deleted the copied photos.","success");
  }catch(e){ctToast("Couldn't disconnect right now. Please try again.","error");}
 }
 async function ctamIgStart(){
@@ -5791,15 +5825,15 @@ function ctamDraw(){
   return;}
  if(CTAM.busy&&!CTAM.scan){el.innerHTML=ctamCard(head+'</div><p style="font-size:13.5px;color:#0F1115;margin:0">Designing your mailer from '+ctamEsc(CTAM.site.replace(/^https?:\/\/(www\.)?/,""))+'… this takes about 20 seconds.</p>');return;}
  if(!CTAM.scan){el.innerHTML=ctamCard(head+'</div><p style="font-size:13.5px;color:#B42318;margin:0 0 8px">'+ctamEsc(CTAM.err||"We couldn't read your website.")+'</p><button class="btn btn-ghost" onclick="ctamRetry()">Try again</button>');return;}
- var ok=localStorage.getItem("ct_am_ok_"+CTAM.site);
+ var ok=localStorage.getItem(ctamOkKey());
  var ps=ctamPhotos();
  var sideBtn=function(k,t){return '<button class="btn '+(CTAM.side===k?'btn-gold':'btn-ghost')+'" style="padding:6px 12px;font-size:12.5px" onclick="CTAM.side=\''+k+'\';ctamDraw()">'+t+'</button>';};
  el.innerHTML=ctamCard(head+(ok?'<span style="font-size:11px;font-weight:700;background:#DCFCE7;color:#15803D;padding:3px 9px;border-radius:99px">Ready</span>':"")+'<span style="margin-left:auto;display:flex;gap:6px">'+sideBtn("outside","Outside")+sideBtn("inside","Inside")+'</span></div>'
   +'<div class="ctam-stage" id="ctamStage"><div class="ctam-scaler" id="ctamScaler">'+ctamRenderCat(CTAM.side)+'</div></div>'
-  +'<div style="font-size:12.5px;color:#0F1115;margin-top:8px">Made from '+ctamEsc(CTAM.site.replace(/^https?:\/\/(www\.)?/,""))+'. The customer, visits and QR code are samples; real mail uses your real regulars and your offers.'+(ps.length>1?' <a href="#" onclick="CTAM.coverIdx++;ctamDraw();return false" style="color:#0F1115;font-weight:700">Use a different cover photo</a>':"")+'</div>'
-  +(ok?'<div style="margin-top:10px;font-size:13px;color:#15803D;font-weight:700">✓ Your mailer is ready. We\'ll use this design when you mail your drifting regulars.</div>'
+  +'<div style="font-size:12.5px;color:#0F1115;margin-top:8px">Made from '+ctamMadeFrom()+'. The customer, visits and QR code are samples; real mail uses your real regulars and your offers.'+(ps.length>1?' <a href="#" onclick="CTAM.coverIdx++;ctamDraw();return false" style="color:#0F1115;font-weight:700">Use a different cover photo</a>':"")+'</div>'
+  +(ps.length?ctamIgOffer():"")+(ok?'<div style="margin-top:10px;font-size:13px;color:#15803D;font-weight:700">✓ Your mailer is ready. We\'ll use this design when you mail your drifting regulars.</div>'
       :(ps.length?'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px"><button class="btn btn-gold" onclick="ctamApprove()">Looks good, use my photos</button><span style="font-size:12px;color:#0F1115">By tapping, you confirm you own these photos and logo or have the right to use them in printed mail.</span></div>'
-                  :'<div style="margin-top:10px;font-size:13px;color:#0F1115">We didn\'t find photos we could use on your '+(CTAM.scan&&CTAM.scan.source==="instagram"?"Instagram":"website")+' (we skip stock photos and close-up faces), so your mailer uses your brand colors.</div>'+ctamIgOffer()+'')));
+                  :'<div style="margin-top:10px;font-size:13px;color:#0F1115">We didn\'t find photos we could use on your '+(CTAM.scan&&CTAM.scan.source==="instagram"?"Instagram":(CTAM.scan&&CTAM.scan.ig_merged?"website or Instagram":"website"))+' (we skip stock photos and close-up faces), so your mailer uses your brand colors.</div>'+ctamIgOffer()+'')));
  ctamFit();
 }
 function ctamFit(){var st=document.getElementById("ctamStage"),sc=document.getElementById("ctamScaler");if(!st||!sc)return;var k=st.clientWidth/1800;sc.style.transform="scale("+k+")";st.style.height=(900*k)+"px";}
@@ -5814,7 +5848,7 @@ async function ctamSaveSite(){
  CTAM.site=v;CTAM.scan=null;ctAutoMailerLoad();
 }
 function ctamRetry(){CTAM.scan=null;CTAM.err="";try{localStorage.removeItem("ct_am_scan_"+CTAM.site);}catch(e){}ctAutoMailerLoad();}
-function ctamApprove(){try{localStorage.setItem("ct_am_ok_"+CTAM.site,new Date().toISOString());}catch(e){}ctamDraw();}
+function ctamApprove(){try{localStorage.setItem(ctamOkKey(),new Date().toISOString());}catch(e){}ctamDraw();}
 async function ctAutoMailerLoad(){
  var site=ctWebNorm((typeof bizLock!=="undefined"&&bizLock&&bizLock.website)||CTAM.site||"");
  CTAM.site=site;
@@ -5832,6 +5866,7 @@ async function ctAutoMailerLoad(){
   }catch(e){CTAM.err="We couldn't read your website.";}
   CTAM.busy=false;
  }
+ await ctamMergeIg();
  ctamDraw();
  ctamAutoSharpen();
 }
@@ -5845,12 +5880,12 @@ async function ctamAutoSharpen(){
    var p=slots[i][1];if(!p||p.enhanced||p.enhanceTried||ctamSharp(p,slots[i][0])>=1)continue;
    var orig=CTAM.scan.photos[p.i];orig.enhanceTried=true;
    var tok=(typeof S!=="undefined"&&S&&S.token)||"";
-   var r=await fetch(FN+"/photo-enhance",{method:"POST",headers:Object.assign({"Content-Type":"application/json"},tok&&!DEMO?{Authorization:"Bearer "+tok}:{}),body:JSON.stringify({url_key:CTAM.scan.url_key,photo:p.i})});
+   var r=await fetch(FN+"/photo-enhance",{method:"POST",headers:Object.assign({"Content-Type":"application/json"},tok&&!DEMO?{Authorization:"Bearer "+tok}:{}),body:JSON.stringify({url_key:p.src_key||CTAM.scan.url_key,photo:(p.src_i!=null?p.src_i:p.i)})});
    if(r.status===501)break; // not switched on yet
    var d=await r.json().catch(function(){return {};});
    if(d&&d.ok&&d.enhanced_url){orig.enhanced=d.enhanced_url;changed=true;}
   }
-  if(changed){try{localStorage.setItem("ct_am_scan_"+CTAM.site,JSON.stringify({t:Date.now(),d:CTAM.scan}));}catch(e){}ctamDraw();}
+  if(changed){try{if(CTAM.scan.source!=="instagram")localStorage.setItem("ct_am_scan_"+CTAM.site,JSON.stringify({t:Date.now(),d:ctamWebOnly(CTAM.scan)}));}catch(e){}ctamDraw();}
  }catch(e){}
  CTAM.sharpening=false;
 }
